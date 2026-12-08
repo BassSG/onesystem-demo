@@ -24,7 +24,10 @@ const FILES = [
   'app/index.html', 'app/shell.js', 'app/store.js', 'app/icons.js', 'app/ui.js', 'app/views.css', 'app/biz-config.js',
   'quote/index.html', 'quote/quote.js',
   ...['dashboard', 'pos', 'queue', 'jobs', 'members', 'stock', 'documents', 'reports', 'automation', 'settings', 'integrations']
-    .map(v => `app/views/${v}.js`)
+    .map(v => `app/views/${v}.js`),
+  'app/micro.js', 'app/micro.css', 'data/products.js',
+  ...['pos', 'queue', 'jobs', 'members', 'stock', 'documents', 'reports', 'automation', 'settings', 'integrations']
+    .flatMap(v => [`demo/${v}/index.html`, `p/${v}/index.html`, `assets/img/p-${v}.jpg`])
 ];
 const missing = FILES.filter(f => !existsSync(path.join(ROOT, f)));
 missing.length ? fail('ไฟล์ครบ', 'ขาด: ' + missing.join(', ')) : pass('ไฟล์ครบ', FILES.length + ' ไฟล์');
@@ -43,7 +46,8 @@ for (const f of ['app/ui.js', 'app/icons.js', 'app/biz-config.js']) {
 }
 
 /* 3) หน้าเว็บตอบ 200 */
-const PAGES = ['/', '/app/?biz=cafe', '/app/?biz=clinic', '/quote/'];
+const PAGES = ['/', '/p/pos/', '/p/queue/', '/demo/pos/?biz=cafe', '/demo/queue/?biz=clinic',
+  '/app/?biz=cafe', '/app/?biz=clinic', '/quote/'];
 for (const p of PAGES) {
   try {
     const r = await fetch(BASE + p);
@@ -59,10 +63,12 @@ async function dom(url) {
 }
 
 const CASES = [
-  { url: BASE + '/', must: ['ONESYSTEM', 'เปิดเดโมระบบ', 'คาเฟ่ / ร้านกาแฟ', '11 หน้าจอที่ทำงานจริง'], name: 'หน้าแรก' },
-  { url: BASE + '/app/?biz=cafe', must: ['ภาพรวมร้าน', 'ยอดขายวันนี้', 'ต้องทำวันนี้', 'บิลล่าสุด'], name: 'ระบบ · ภาพรวม' },
-  { url: BASE + '/app/?biz=service#/pos', must: ['ขายหน้าร้าน', 'ตะกร้า', 'ชำระเงิน'], name: 'ระบบ · ขายหน้าร้าน' },
-  { url: BASE + '/app/?biz=clinic#/reports', must: ['ยอดขาย &amp; รายงาน', 'สินค้าขายดี', 'ช่องทางชำระเงิน'], name: 'ระบบ · รายงาน' },
+  { url: BASE + '/', must: ['ONESYSTEM', 'ซื้อเฉพาะระบบ', '10 ระบบ', 'เริ่มต้น'], name: 'หน้าร้านค้า' },
+  { url: BASE + '/p/pos/', must: ['ขายสินค้าและบริการ', 'ลองเดโมระบบนี้', 'เริ่มต้น'], name: 'หน้าสินค้า · ขาย' },
+  { url: BASE + '/p/queue/', must: ['จองคิว / นัดหมาย', 'ได้อะไรกลับไป', 'ขอใบเสนอราคา'], name: 'หน้าสินค้า · คิว' },
+  { url: BASE + '/demo/pos/?biz=cafe', must: ['ขายหน้าร้าน', 'ตะกร้า', 'ชำระเงิน'], name: 'เดโม · ขาย' },
+  { url: BASE + '/demo/queue/?biz=clinic', must: ['คิว / นัดหมาย', 'ตารางเวลาวันนี้', 'คิวถัดไป'], name: 'เดโม · คิว' },
+  { url: BASE + '/app/?biz=cafe', must: ['ภาพรวมร้าน', 'ยอดขายวันนี้', 'ต้องทำวันนี้', 'บิลล่าสุด'], name: 'ระบบเต็ม · ภาพรวม' },
   { url: BASE + '/quote/', must: ['ใบสั่งงาน', 'สร้างใบสรุปงาน', 'ประเมิน'], name: 'ใบสั่งงาน' }
 ];
 

@@ -55,7 +55,7 @@ export function render(env) {
           const unlimited = p.stock >= 900;     /* บริการที่ไม่นับสต็อก */
           const stockTag = `<span class="tile__stock" style="${low ? 'color:var(--warn);font-weight:650' : ''}">${unlimited ? 'ไม่จำกัด' : 'เหลือ ' + left}</span>`;
           if (p.img) return `<button class="tile tile--img" data-add="${p.id}" ${left <= 0 ? 'disabled' : ''} style="--cat:${colorOf(p.cat)}">
-            <span class="tile__media"><img src="../assets/img/${p.img}" alt="${env.esc(p.name)}" loading="lazy" width="440" height="440"></span>
+            <span class="tile__media"><img src="${env.img ? env.img(p.img) : '../assets/img/' + p.img}" alt="${env.esc(p.name)}" loading="lazy" width="440" height="440"></span>
             <span class="tile__body">
               <span class="tile__top"><span class="tile__cat">${env.esc(p.cat)}</span>${stockTag}</span>
               <b>${env.esc(p.name)}</b>

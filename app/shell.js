@@ -112,6 +112,7 @@ function makeEnv() {
     biz: Object.assign({}, biz, { products: state.products, members: state.members }),
     money, fmt, esc, thaiDate,
     go: id => { location.hash = '#/' + id; },
+    img: f => '../assets/img/' + f,
     toast,
     modal, closeModal,
     save: () => store && store.save(),
