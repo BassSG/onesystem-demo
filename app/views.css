@@ -183,7 +183,7 @@
 .cline__row{display:flex; align-items:center; justify-content:space-between; gap:.5rem; grid-column:1 / -1}
 .cline__n b{display:block; font-size:.87rem; color:var(--ink); font-weight:590; line-height:1.25}
 .cline__n small{font-size:.72rem; color:var(--muted); font-variant-numeric:tabular-nums}
-.cline__qty{display:flex; align-items:center; gap:.35rem}
+.cline__qty{display:flex; align-items:center; gap:.35rem; width:100%; justify-content:space-between}
 .cart__empty{padding:1.6rem .5rem}
 
 /* ---------- ตารางบิลใน Dashboard ---------- */
