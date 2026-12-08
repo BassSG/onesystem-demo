@@ -58,27 +58,64 @@ export function tableWrap(inner) {
   return `<div class="table-wrap"><table class="table">${inner}</table></div>`;
 }
 
-/* ใบเสร็จ/ใบกำกับภาษี — 5 บรรทัดเงินต้องบวกกันลงตัว */
+/* ใบเสร็จรับเงิน / ใบกำกับภาษี — 5 บรรทัดเงินต้องบวกกันลงตัว */
 export function receiptHTML(r, settings, env) {
   const money = env.money;
-  return `<div class="receipt printing" id="printArea" style="font-variant-numeric:tabular-nums">
-    <h4 style="margin:0 0 .2rem;font-size:1.05rem">${env.esc(settings.shop)}</h4>
-    <div class="small muted">${env.esc(settings.branch)} · เลขผู้เสียภาษี ${env.esc(settings.taxId || '-')}</div>
-    <hr class="divider" style="margin:.6rem 0">
-    <div class="row" style="justify-content:space-between"><span class="muted small">เลขที่</span><b>${env.esc(r.no)}</b></div>
-    <div class="row" style="justify-content:space-between"><span class="muted small">วันที่</span><span>${new Date(r.at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
-    <div class="row" style="justify-content:space-between"><span class="muted small">ลูกค้า</span><span>${env.esc(r.customer)}</span></div>
-    <hr class="divider" style="margin:.6rem 0">
-    ${r.lines.map(l => `<div class="row" style="justify-content:space-between"><span>${env.esc(l.name)} × ${l.qty}</span><span>${money(l.price * l.qty)}</span></div>`).join('')}
-    <hr class="divider" style="margin:.6rem 0">
-    <div class="row" style="justify-content:space-between"><span>ยอดรวมสินค้า</span><span>${money(r.subtotal)}</span></div>
-    ${r.discount ? `<div class="row" style="justify-content:space-between"><span>ส่วนลดสมาชิก ${settings.discountMember}%</span><span>-${money(r.discount)}</span></div>` : ''}
-    <div class="row" style="justify-content:space-between"><span>รวมเป็นเงิน (ก่อน VAT)</span><span>${money(r.base)}</span></div>
-    <div class="row" style="justify-content:space-between"><span>ภาษีมูลค่าเพิ่ม ${settings.vat}%</span><span>${money(r.vat)}</span></div>
-    <div class="row" style="justify-content:space-between;font-size:1.05rem;padding-top:.35rem;border-top:1px solid var(--line)">
-      <b>ยอดสุทธิ</b><b>${money(r.total)}</b></div>
-    <hr class="divider" style="margin:.6rem 0">
-    <div class="small muted">ชำระโดย ${env.esc(r.pay || 'เงินสด')} · ขอบคุณที่ใช้บริการ</div>
+  const d = new Date(r.at);
+  const dt = d.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const tm = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+  return `<div class="inv printing" id="printArea">
+    <header class="inv__head">
+      <div class="inv__brand">
+        <b>${env.esc(settings.shop)}</b>
+        <span>${env.esc(settings.branch)}</span>
+        <span>เลขประจำตัวผู้เสียภาษี ${env.esc(settings.taxId || '-')}</span>
+      </div>
+      <div class="inv__doc">
+        <span class="inv__kind">ใบเสร็จรับเงิน / ใบกำกับภาษี</span>
+        <span>เลขที่ <b>${env.esc(r.no)}</b></span>
+        <span>${dt} · ${tm}</span>
+      </div>
+    </header>
+
+    <div class="inv__row">
+      <span class="inv__label">ลูกค้า</span><span class="inv__val">${env.esc(r.customer)}</span>
+      <span class="inv__label">ชำระโดย</span><span class="inv__val">${env.esc(r.pay || 'เงินสด')}</span>
+    </div>
+
+    <table class="inv__table">
+      <thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">จำนวนเงิน</th></tr></thead>
+      <tbody>
+        ${r.lines.map(l => `<tr>
+          <td>${env.esc(l.name)}</td>
+          <td class="num">${l.qty}</td>
+          <td class="num">${money(l.price)}</td>
+          <td class="num">${money(l.price * l.qty)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+
+    <div class="inv__foot">
+      <div class="inv__note">
+        <b>หมายเหตุ</b>
+        <span>สินค้าราคารวมภาษีมูลค่าเพิ่มแล้ว</span>
+        <span>${settings.vat}% ของมูลค่าก่อน VAT</span>
+        <div class="inv__qr" aria-hidden="true"><span>QR</span><small>PromptPay</small></div>
+      </div>
+      <div class="inv__totals">
+        <div><span>ยอดรวมสินค้า</span><b>${money(r.subtotal)}</b></div>
+        ${r.discount ? `<div><span>ส่วนลดสมาชิก ${settings.discountMember}%</span><b>-${money(r.discount)}</b></div>` : ''}
+        <div><span>มูลค่าก่อน VAT</span><b>${money(r.base)}</b></div>
+        <div><span>ภาษีมูลค่าเพิ่ม ${settings.vat}%</span><b>${money(r.vat)}</b></div>
+        <div class="grand"><span>ยอดสุทธิ</span><b>${money(r.total)}</b></div>
+      </div>
+    </div>
+
+    <footer class="inv__sign">
+      <div><span class="inv__line"></span><span class="inv__who">ผู้รับเงิน</span></div>
+      <p>ขอบคุณที่ใช้บริการ · เอกสารออกโดยระบบ ONESYSTEM</p>
+      <div><span class="inv__line"></span><span class="inv__who">ผู้มีอำนาจลงนาม</span></div>
+    </footer>
   </div>`;
 }
 
