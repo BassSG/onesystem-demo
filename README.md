@@ -3,7 +3,18 @@
 เดโมสำหรับเปิดให้ลูกค้าดูสด ๆ แล้ว "สั่งงาน" กลับไป — ไม่ใช่หน้าโฆษณาไถลง แต่เป็นเว็บหลายหน้าจริง:
 หน้าแรกขาย → กดเข้าธุรกิจ → เข้าระบบที่มีเมนูของตัวเอง (ทุกโมดูลมี URL ของตัวเอง กด back ได้) → ใบสั่งงานพร้อมงบประมาณ
 
-## เปิดยังไง
+## ลิงก์ออนไลน์ (ใช้ได้ทุกที่)
+
+**https://basssg.github.io/onesystem-demo/**
+
+- ระบบ: https://basssg.github.io/onesystem-demo/app/?biz=cafe
+- ใบสั่งงาน: https://basssg.github.io/onesystem-demo/quote/
+- QR พร้อมแปะ: `qr-demo.png` (ชี้ลิงก์หน้าแรก)
+- รีโป: https://github.com/BassSG/onesystem-demo (GitHub Pages, ฟรี)
+
+อัปเดตเว็บ: แก้ไฟล์ในโฟลเดอร์นี้ แล้ว `git add -A; git commit -m "..."; git push` — Pages จะสร้างใหม่เองภายใน ~1 นาที
+
+## เปิดยังไง (ในเครื่อง)
 
 | วิธี | คำสั่ง |
 |---|---|
@@ -42,8 +53,8 @@
 | สูตรประเมินงบในใบสั่งงาน | `quote/quote.js` → `RATE` และ `MODS` |
 
 ## ขึ้นเว็บจริง
-ทั้งโฟลเดอร์เป็น static ล้วน — ลากทั้งโฟลเดอร์เข้า Netlify Drop / Cloudflare Pages / GitHub Pages ได้เลย ไม่ต้อง build
-(ทุกหน้าอ้างไฟล์แบบ relative จึงใช้ได้ทั้ง root และ subpath)
+ทุกหน้าอ้างไฟล์แบบ relative จึงใช้ได้ทั้ง root และ subpath — ขึ้น GitHub Pages อยู่แล้ว (ดูหัวข้อลิงก์ออนไลน์)
+ถ้าจะย้ายไป Netlify / Cloudflare Pages ก็ลากทั้งโฟลเดอร์เข้าได้เลย ไม่ต้อง build (ยกเว้น `tools/node_modules`, `_shots`, `research` ที่ไม่จำเป็น)
 
 ## ข้อจำกัดที่รู้อยู่
 - ยังไม่มีระบบล็อกอินหรือหลังบ้านจริง — เป็นเดโมฝั่งเบราว์เซอร์ล้วน
