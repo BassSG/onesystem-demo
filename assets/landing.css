@@ -56,6 +56,7 @@
 .shot__dot{width:9px; height:9px; border-radius:50%; background:#D8DEE9}
 .shot__url{margin-left:.5rem; font-size:.72rem; color:var(--muted); background:#fff; border:1px solid var(--line);
   border-radius:var(--pill); padding:.12rem .6rem}
+.shot__img{display:block; width:100%; height:auto}
 .shot__body{display:grid; grid-template-columns:96px 1fr; min-height:322px}
 .shot__side{background:var(--ink); padding:.6rem .45rem; display:grid; gap:3px; align-content:start}
 .shot__side i{display:block; height:22px; border-radius:6px; background:rgba(255,255,255,.08)}

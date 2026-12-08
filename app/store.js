@@ -1,7 +1,7 @@
 /* store.js — ข้อมูลตัวอย่าง + การเก็บสถานะของเดโม (เจ้าของ: หัวหน้าแชต)
    createStore(bizId) -> { state, save(), reset(), setBiz(id) } */
 
-const KEY = id => 'os.v4.' + id;
+const KEY = id => 'os.v5.' + id;
 
 /* ---------- สุ่มแบบกำหนดเมล็ดได้ (ผลซ้ำเดิมทุกครั้ง) ---------- */
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -92,6 +92,13 @@ const SEEDS = {
   }
 };
 
+/* รูปเมนู (AI-generated, ใช้ในเดโมเท่านั้น) — วางไฟล์ไว้ที่ assets/img */
+const IMG = {
+  'อเมริกันร้อน': 'cafe-americano.jpg', 'ลาเต้เย็น': 'cafe-latte.jpg', 'มัทฉะลาเต้': 'cafe-matcha.jpg',
+  'ชาไทยเย็น': 'cafe-thaitea.jpg', 'โกโก้เย็น': 'cafe-cocoa.jpg', 'ครัวซองต์เนย': 'cafe-croissant.jpg',
+  'เค้กช็อกโกแลต': 'cafe-cake.jpg', 'ชุดคู่รัก 2 แก้ว': 'cafe-couple.jpg'
+};
+
 const RULES = [
   ['ยืนยันคิวก่อนถึงเวลา', 'ส่งข้อความ LINE ลูกค้าล่วงหน้า 1 ชม.', true],
   ['ขอบคุณหลังชำระเงิน', 'ส่งข้อความขอบคุณ + คะแนนสะสม', true],
@@ -105,7 +112,7 @@ function build(bizId) {
   const b = SEEDS[bizId] || SEEDS.cafe;
   const rnd = rng(hash(bizId));
   const products = b.products.map(([name, price, cost, stock, min, cat]) =>
-    ({ id: 'p_' + hash(name).toString(36), name, price, cost, stock, min, cat }));
+    ({ id: 'p_' + hash(name).toString(36), name, price, cost, stock, min, cat, img: IMG[name] || null }));
   const members = b.members.map(([name, phone, tier, points, spent]) =>
     ({ id: 'm_' + hash(phone).toString(36), name, phone, tier, points, spent }));
   const staff = b.staff.map(([name, role], i) => ({ id: 's_' + i, name, role }));
