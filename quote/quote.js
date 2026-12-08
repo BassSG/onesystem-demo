@@ -247,4 +247,12 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 /* ---------- เริ่ม ---------- */
+/* ?m=<id> = มาจากหน้าสินค้า ให้เลือกโมดูลนั้นไว้ก่อน */
+const wanted = new URLSearchParams(location.search).get('m');
+if (wanted && MODS.some(x => x.id === wanted)) {
+  state.mods.add(wanted);
+  const m = MODS.find(x => x.id === wanted);
+  if (m && m.name) document.title = 'ใบสั่งงาน · ' + m.name + ' — ONESYSTEM';
+}
+
 drawBiz(); drawMods(); drawChan(); render();
