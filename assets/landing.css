@@ -245,3 +245,69 @@
   .pgrid{grid-template-columns:1fr}
   .phero{padding:1.8rem 0 2.2rem}
 }
+
+/* ---------- ภาคต่อของหน้าสินค้า: ปัญหา/ผลลัพธ์/ต่อยอด/คำถาม ---------- */
+.paingrid{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem}
+.paincard{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:1.1rem 1.15rem;
+  border-top:3px solid var(--pc, var(--accent));
+}
+.paincard__r{
+  display:inline-block; font-size:.74rem; font-weight:700; color:var(--pc, var(--accent));
+  background:color-mix(in srgb, var(--pc, var(--accent)) 10%, #fff);
+  padding:.15rem .5rem; border-radius:99px;
+}
+.paincard p{margin:.6rem 0 0; font-size:.93rem; line-height:1.65; color:var(--body)}
+
+.outgrid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;
+  border-top:1px solid var(--line); padding-top:1.4rem;
+}
+.out b{display:block; font-size:2rem; font-weight:700; color:var(--ink); line-height:1.1; letter-spacing:0}
+.out span{display:block; margin-top:.25rem; font-size:.88rem; color:var(--muted)}
+
+.replaces{display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin-top:1.2rem}
+.replaces__k{font-size:.8rem; font-weight:650; color:var(--muted); margin-right:.2rem}
+.chip2{
+  font-size:.82rem; padding:.3rem .7rem; border-radius:99px;
+  border:1px dashed var(--line); color:var(--body); background:var(--surface);
+}
+
+.extgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem}
+.extcard{
+  display:flex; align-items:center; gap:.7rem; padding:.85rem .9rem; text-decoration:none; color:inherit;
+  border:1px solid var(--line); border-radius:13px; background:var(--surface);
+  transition:transform var(--t) var(--ease), border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+.extcard:hover{
+  transform:translateY(-2px); text-decoration:none; box-shadow:var(--sh-2);
+  border-color:color-mix(in srgb, var(--pc) 40%, var(--line));
+}
+.extcard__i{
+  width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:none;
+  background:color-mix(in srgb, var(--pc) 12%, #fff); color:var(--pc);
+}
+.extcard b{display:block; font-size:.9rem; color:var(--ink); font-weight:640; line-height:1.3}
+.extcard small{display:block; font-size:.78rem; color:var(--muted); line-height:1.4}
+.extcard > svg:last-child{margin-left:auto; color:var(--faint); flex:none}
+
+.faq2{display:grid; gap:.5rem; max-width:52rem}
+.faqrow{
+  border:1px solid var(--line); border-radius:12px; background:var(--surface); overflow:hidden;
+}
+.faqrow summary{
+  cursor:pointer; padding:.85rem 1rem; font-size:.95rem; font-weight:620; color:var(--ink);
+  list-style:none; display:flex; align-items:center; gap:.6rem;
+}
+.faqrow summary::-webkit-details-marker{display:none}
+.faqrow summary::before{
+  content:"+"; display:grid; place-items:center; width:20px; height:20px; border-radius:6px;
+  background:var(--line-2); color:var(--muted); font-weight:700; font-size:.9rem; flex:none;
+}
+.faqrow[open] summary::before{content:"−"; background:var(--accent-soft); color:var(--accent-ink)}
+.faqrow p{margin:0; padding:0 1rem 1rem 2.6rem; font-size:.9rem; line-height:1.7; color:var(--body)}
+
+@media (max-width:980px){
+  .paingrid, .outgrid, .extgrid{grid-template-columns:1fr}
+  .out b{font-size:1.7rem}
+}

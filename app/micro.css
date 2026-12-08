@@ -25,3 +25,29 @@ body.micro{background:var(--canvas)}
   .mbar__back span{font-size:.88rem}
   .micro .screen{padding:.9rem .8rem 3rem}
 }
+
+/* ---------- ทัวร์นำใช้ 3 ขั้น ---------- */
+.tour{
+  position:fixed; left:50%; bottom:1.2rem; transform:translateX(-50%); z-index:150;
+  display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; justify-content:center;
+  background:var(--ink); color:#D5DEEC; border-radius:99px; padding:.5rem .7rem .5rem .6rem;
+  box-shadow:var(--sh-3); max-width:calc(100% - 1.6rem);
+}
+.tour__k{
+  font-size:.74rem; font-weight:700; color:#0B1220; background:#7EE0BE;
+  padding:.2rem .55rem; border-radius:99px; white-space:nowrap;
+}
+.tour__s{display:inline-flex; align-items:center; gap:.35rem; font-size:.8rem; white-space:nowrap}
+.tour__s b{
+  display:grid; place-items:center; width:17px; height:17px; border-radius:50%;
+  background:rgba(255,255,255,.14); color:#fff; font-size:.68rem;
+}
+.tour__x{
+  background:transparent; border:0; color:#8B9CB8; cursor:pointer; font-size:.9rem;
+  padding:.1rem .3rem; line-height:1;
+}
+.tour__x:hover{color:#fff}
+@media (max-width:720px){
+  .tour{border-radius:14px; padding:.5rem .6rem; gap:.4rem; bottom:.8rem}
+  .tour__s{font-size:.75rem}
+}

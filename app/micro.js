@@ -5,6 +5,20 @@ import { BIZ, BIZ_LIST } from './biz-config.js';
 import { icon } from './icons.js';
 
 const MODULE = document.body.dataset.module || 'pos';
+
+/* ทัวร์ 3 ขั้นของแต่ละระบบ — บอกว่าลองอะไรก่อน */
+const STEPS = {
+  pos: ['กดสินค้าที่การ์ดซ้าย', 'เลือกสมาชิกถ้าต้องใช้ส่วนลด', 'กด “ชำระเงิน” → ใบเสร็จออก'],
+  queue: ['หาเวลาว่างในตาราง', 'กดช่องว่างเพื่อจอง', 'กดคิวเพื่อยืนยัน / ปิดคิว'],
+  jobs: ['ดูงานในบอร์ด 4 สถานะ', 'กดลูกศรเพื่อเลื่อนสถานะ', 'กดการ์ดเพื่อดูรายละเอียด'],
+  members: ['ค้นหาชื่อหรือเบอร์', 'กด “ดูประวัติ”', 'เพิ่มลูกค้าใหม่ด้วยปุ่มขวาบน'],
+  stock: ['ดูหลอดคงเหลือเทียบจุดสั่งซื้อ', 'กรอง “ใกล้หมด”', 'กด “รับเข้า” เพื่อปรับจ่านวน'],
+  documents: ['กรองช่วงวันที่', 'กด “เปิด” เพื่อดูเอกสาร', 'กดพิมพ์ / บันทึก PDF'],
+  reports: ['สลับ 7 / 30 วัน', 'ชี้ที่จุดบนกราฟ', 'ส่งออก CSV'],
+  automation: ['เปิด/ปิดกฎ', 'ดูข้อความตัวอย่างในมือถือ', 'เทียบว่าลูกค้าจะเห็นอะไร'],
+  settings: ['แก้ชื่อร้าน/เลขภาษี', 'ดูตัวอย่างหัวใบเสร็จ', 'กด “บันทึก”'],
+  integrations: ['กดสวิตช์เพื่อเชื่อม (เดโม)', 'ดูสถานะ “เชื่อมแล้ว”', 'กด “ทดสอบ” เฉพาะที่เชื่อม']
+};
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 
@@ -92,6 +106,16 @@ async function boot() {
   document.body.insertAdjacentHTML('afterbegin', bar(biz, meta));
   document.title = meta.title + ' — เดโม ONESYSTEM';
 
+  /* ทัวร์นำใช้ 3 ขั้น — ซ่อนได้ และจำไว้ในเครื่อง */
+  const steps = STEPS[MODULE] || [];
+  if (steps.length && localStorage.getItem('os.tour.' + MODULE) !== 'off') {
+    document.body.insertAdjacentHTML('beforeend', `<div class="tour" id="tour">
+      <span class="tour__k">ลอง 3 ขั้น</span>
+      ${steps.map((s, i) => `<span class="tour__s"><b>${i + 1}</b>${esc(s)}</span>`).join('')}
+      <button class="tour__x" data-tour-off aria-label="ซ่อนคำแนะนำ">✕</button>
+    </div>`);
+  }
+
   const screen = $('#screen');
   const env = {
     state,
@@ -111,6 +135,11 @@ async function boot() {
 
   document.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closeModal(); return; }
+    if (e.target.closest('[data-tour-off]')) {
+      localStorage.setItem('os.tour.' + MODULE, 'off');
+      const t = document.getElementById('tour'); if (t) t.remove();
+      return;
+    }
     if (e.target.closest('#btnReset')) {
       store.reset(); paintBiz(BIZ[state.bizId] || biz); env.refresh(); toast('รีเซ็ตเดโมแล้ว');
     }

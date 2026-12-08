@@ -129,6 +129,65 @@ function productPage(p, i) {
   </section>
 
   <section class="lpsec lp" style="padding-top:0">
+    <div class="lphead">
+      <span class="eyebrow">ใครเจ็บตรงไหน</span>
+      <h2>ปัญหาเดียวกัน แต่เจ็บคนละแบบ</h2>
+      <p>ระบบนี้ถูกออกแบบจากปัญหาของคนในร้านจริง ไม่ใช่จากฟีเจอร์</p>
+    </div>
+    <div class="paingrid">
+      ${p.pains.map(([role, text]) => `
+        <div class="paincard">
+          <span class="paincard__r">${role}</span>
+          <p>${text}</p>
+        </div>`).join('')}
+    </div>
+  </section>
+
+  <section class="lpsec lp" style="padding-top:0">
+    <div class="outgrid">
+      ${p.outcomes.map(([n, label]) => `
+        <div class="out">
+          <b>${n}</b>
+          <span>${label}</span>
+        </div>`).join('')}
+    </div>
+    <div class="replaces">
+      <span class="replaces__k">แทนที่ของเดิม</span>
+      ${p.replaces.map(r => `<span class="chip2">${r}</span>`).join('')}
+    </div>
+  </section>
+
+  <section class="lpsec lp" style="padding-top:0">
+    <div class="lphead">
+      <span class="eyebrow">ต่อยอดได้อีก</span>
+      <h2>เริ่มจากระบบเดียว แล้วค่อยขยาย</h2>
+      <p>ลูกค้าส่วนใหญ่เริ่มจากระบบที่เจ็บที่สุด แล้วค่อยเพิ่มเมื่อพร้อม</p>
+    </div>
+    <div class="extgrid">
+      ${p.extendsTo.map(([id, why]) => {
+        const x = PRODUCTS.find(y => y.id === id);
+        if (!x) return '';
+        return `<a class="extcard" href="${UP}p/${x.id}/" style="--pc:${x.color}">
+          <span class="extcard__i">${ICON(x.icon, 18)}</span>
+          <span><b>${x.short}</b><small>${why}</small></span>
+          ${ICON('arrow', 15)}
+        </a>`;
+      }).join('')}
+    </div>
+  </section>
+
+  <section class="lpsec lp" style="padding-top:0">
+    <div class="lphead"><span class="eyebrow">คำถามที่ลูกค้าถามบ่อย</span><h2>ก่อนตัดสินใจ</h2></div>
+    <div class="faq2">
+      ${p.faq.map(([q, a]) => `
+        <details class="faqrow">
+          <summary>${q}</summary>
+          <p>${a}</p>
+        </details>`).join('')}
+    </div>
+  </section>
+
+  <section class="lpsec lp" style="padding-top:0">
     <div class="pband" style="--pc:${p.color}">
       <div>
         <h2>ลองกดเองเลย — ระบบนี้ทำงานจริง</h2>
