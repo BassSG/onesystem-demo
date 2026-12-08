@@ -1,0 +1,64 @@
+/* views/settings.js — ตั้งร้าน & ทีมงาน */
+import { icon } from '../icons.js';
+import { pageHead } from '../ui.js';
+
+export const meta = {
+  id: 'settings', title: 'ตั้งร้าน & ทีมงาน',
+  sub: 'ข้อมูลร้าน ภาษี และสิทธิ์ของทีมงาน',
+  group: 'ระบบ', icon: 'settings'
+};
+
+export function render(env) {
+  const s = env.state, st = s.settings;
+
+  return pageHead(
+    'ตั้งร้าน & ทีมงาน',
+    'ข้อมูลร้านจะไปปรากฏบนใบเสร็จและใบกำกับภาษีทุกใบ',
+    `<button class="btn btn--pri" id="setSave">${icon('check')} บันทึก</button>`
+  ) + `
+  <div class="grid" style="grid-template-columns:1.3fr 1fr">
+    <section class="card">
+      <div class="card__h"><h3>ข้อมูลร้าน</h3></div>
+      <div class="card__b">
+        <div class="formgrid">
+          <label class="field"><span>ชื่อร้าน</span><input class="input" id="fShop" value="${env.esc(st.shop)}"></label>
+          <label class="field"><span>สาขา</span><input class="input" id="fBranch" value="${env.esc(st.branch)}"></label>
+          <label class="field"><span>เลขผู้เสียภาษี</span><input class="input" id="fTax" value="${env.esc(st.taxId)}" inputmode="numeric"></label>
+          <label class="field"><span>พร้อมเพย์ / เบอร์รับเงิน</span><input class="input" id="fPrompt" value="${env.esc(st.promptpay)}"></label>
+          <label class="field"><span>VAT (%)</span><input class="input" id="fVat" type="number" min="0" max="20" value="${st.vat}"></label>
+          <label class="field"><span>ส่วนลดสมาชิก (%)</span><input class="input" id="fDisc" type="number" min="0" max="50" value="${st.discountMember}"></label>
+        </div>
+        <p class="hint" style="margin-top:.7rem">แก้แล้วกด “บันทึก” — ใบเสร็จใหม่จะใช้ค่านี้ทันที</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__h"><h3>ทีมงาน</h3><span class="spacer"></span>
+        <span class="badge">${s.staff.length} คน</span></div>
+      <div class="card__b">
+        ${s.staff.map(p => `
+          <div class="teamrow">
+            <span class="avatar">${env.esc(p.name.slice(0, 1))}</span>
+            <span><b class="strong">${env.esc(p.name)}</b><br><small class="muted">${env.esc(p.role)}</small></span>
+            <span class="badge badge--ok">ใช้งาน</span>
+          </div>`).join('')}
+        <p class="hint" style="margin-top:.7rem">ในเดโมนี้ สลับบทบาทเจ้าของ/พนักงานได้จากแถบด้านบน</p>
+      </div>
+    </section>
+  </div>`;
+}
+
+export function mount(root, env) {
+  root.querySelector('#setSave').addEventListener('click', () => {
+    const st = env.state.settings;
+    st.shop = root.querySelector('#fShop').value.trim() || st.shop;
+    st.branch = root.querySelector('#fBranch').value.trim();
+    st.taxId = root.querySelector('#fTax').value.trim();
+    st.promptpay = root.querySelector('#fPrompt').value.trim();
+    st.vat = Math.min(20, Math.max(0, Number(root.querySelector('#fVat').value) || 0));
+    st.discountMember = Math.min(50, Math.max(0, Number(root.querySelector('#fDisc').value) || 0));
+    env.save();
+    env.refresh();
+    env.toast('บันทึกข้อมูลร้านแล้ว');
+  });
+}

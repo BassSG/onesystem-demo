@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="th" data-biz="cafe">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบร้าน — ONESYSTEM เดโม</title>
+<meta name="description" content="เดโมระบบจัดการร้านสำหรับธุรกิจไทย — ลองกดใช้งานได้จริงทุกโมดูล">
+<meta name="theme-color" content="#111827">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="views.css">
+</head>
+<body>
+<a href="#screen" class="btn btn--sm" style="position:absolute;left:-9999px;top:0;z-index:999" onfocus="this.style.left='1rem';this.style.top='1rem'" onblur="this.style.left='-9999px'">ข้ามไปเนื้อหาหลัก</a>
+
+<div class="shell" id="shell" data-menu="closed">
+  <div id="app" style="display:contents"></div>
+</div>
+
+<div class="modal" id="modal" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="shell.js"></script>
+</body>
+</html>
