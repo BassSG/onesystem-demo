@@ -60,7 +60,7 @@ function chrome(biz) {
       <span class="side__name">ONESYSTEM<small>ระบบร้านครบวงจร</small></span>
     </div>
     <div class="side__shop">
-      <span class="avatar" style="background:rgba(255,255,255,.12);color:#fff">${esc(String(biz.shop).slice(0, 1))}</span>
+      <span class="avatar" style="background:rgba(255,255,255,.12);color:#fff">${icon('store')}</span>
       <span><b>${esc(biz.shop)}</b><small>${esc(biz.branch)}</small></span>
     </div>
     <nav class="side__nav">${nav}</nav>
@@ -161,6 +161,13 @@ async function route(force) {
   if (!screen) return;
   currentId = id;
   activeNav(id);
+  /* เลื่อนเมนูให้เห็นรายการที่เลือก เมื่อเมนูยาวเกินจอ */
+  const navEl = document.querySelector('.side__nav');
+  const actBtn = navEl && navEl.querySelector('[data-go="' + id + '"]');
+  if (navEl && actBtn) {
+    const top = actBtn.offsetTop - navEl.clientHeight + actBtn.offsetHeight + 16;
+    if (actBtn.offsetTop > navEl.scrollTop + navEl.clientHeight - 44) navEl.scrollTop = top;
+  }
   document.title = meta.title + ' · ONESYSTEM';
 
   if (state.role === 'staff' && STAFF_HIDDEN.includes(id)) {

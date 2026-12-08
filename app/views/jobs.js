@@ -1,6 +1,6 @@
 /* views/jobs.js — งาน / ออเดอร์ */
 import { icon } from '../icons.js';
-import { pageHead, kpi } from '../ui.js';
+import { pageHead, kpiRich } from '../ui.js';
 
 export const meta = {
   id: 'jobs', title: 'งาน / ออเดอร์',
@@ -9,16 +9,24 @@ export const meta = {
 };
 
 const COLS = [
-  { id: 'new', name: 'ใหม่', tone: 'info' },
-  { id: 'doing', name: 'กำลังทำ', tone: 'warn' },
-  { id: 'done', name: 'เสร็จแล้ว', tone: 'accent' },
-  { id: 'sent', name: 'ส่งแล้ว', tone: 'ok' }
+  { id: 'new', name: 'ใหม่', tone: 'info', hint: 'รอเริ่มงาน' },
+  { id: 'doing', name: 'กำลังทำ', tone: 'warn', hint: 'ช่างกำลังทำ' },
+  { id: 'done', name: 'เสร็จแล้ว', tone: 'accent', hint: 'รอส่ง/รอรับ' },
+  { id: 'sent', name: 'ส่งแล้ว', tone: 'ok', hint: 'ปิดงาน' }
 ];
+
+const dayDiff = iso => {
+  const d = new Date(iso + 'T00:00:00');
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((d - t) / 86400000);
+};
 
 export function render(env) {
   const s = env.state;
   const total = s.jobs.reduce((a, j) => a + (j.amount || 0), 0);
-  const done = s.jobs.filter(j => j.status === 'done' || j.status === 'sent').length;
+  const open = s.jobs.filter(j => j.status === 'new' || j.status === 'doing');
+  const openValue = open.reduce((a, j) => a + (j.amount || 0), 0);
+  const late = s.jobs.filter(j => j.status !== 'sent' && dayDiff(j.due) < 0).length;
 
   return pageHead(
     'งาน / ออเดอร์',
@@ -26,27 +34,49 @@ export function render(env) {
     `<button class="btn" data-go="queue">${icon('calendar')} ดูคิว</button>`
   ) + `
   <div class="grid kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:1rem">
-    ${kpi('งานทั้งหมด', String(s.jobs.length), 'ในบอร์ดนี้', 'accent')}
-    ${kpi('งานค้าง', String(s.jobs.length - done), 'ยังไม่ปิดงาน')}
-    ${kpi('ปิดแล้ว', String(done), 'เสร็จหรือส่งถึงลูกค้า')}
-    ${kpi('มูลค่างาน', env.money(total), 'จากราคารายการ')}
+    ${kpiRich({ label: 'งานค้าง', value: String(open.length), icon: icon('kanban'), tone: 'accent',
+      sub: 'มูลค่า ' + env.money(openValue) })}
+    ${kpiRich({ label: 'เลยกำหนด', value: String(late), icon: icon('alert'),
+      sub: late ? 'ต้องตามงานก่อน' : 'ไม่มีงานเลยกำหนด' })}
+    ${kpiRich({ label: 'ปิดแล้ว', value: String(s.jobs.length - open.length), icon: icon('check'),
+      sub: 'เสร็จหรือส่งถึงลูกค้า' })}
+    ${kpiRich({ label: 'มูลค่างาน', value: env.money(total), icon: icon('chart'), sub: 'จากราคารายการ' })}
   </div>
+
   <div class="board">
     ${COLS.map(c => {
       const items = s.jobs.filter(j => j.status === c.id);
-      return `<section class="bcol">
-        <div class="bcol__h">${c.name}<span class="badge badge--${c.tone}">${items.length}</span></div>
-        ${items.map(j => `
-          <article class="jcard">
-            <b>${env.esc(j.customer)}</b>
-            <small>${env.esc(j.item)}</small>
-            <small>${icon('user')} ${env.esc(j.staff)} · ${env.money(j.amount)}</small>
-            <small>${icon('clock')} กำหนด ${new Date(j.due).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}</small>
-            <div class="jcard__f">
-              ${c.id !== 'new' ? `<button class="btn btn--sm btn--quiet" data-move="${j.id}" data-dir="-1" aria-label="ย้อนสถานะ">${icon('arrowLeft')}</button>` : ''}
-              ${c.id !== 'sent' ? `<button class="btn btn--sm btn--pri" data-move="${j.id}" data-dir="1">เลื่อนสถานะ ${icon('arrowRight')}</button>` : ''}
+      const value = items.reduce((a, j) => a + (j.amount || 0), 0);
+      return `<section class="bcol bcol--${c.tone}">
+        <div class="bcol__h">
+          <span class="bcol__dot"></span>${c.name}
+          <span class="badge badge--${c.tone === 'accent' ? 'accent' : c.tone}">${items.length}</span>
+          <span class="spacer"></span>
+          <span class="micro muted">${env.money(value)}</span>
+        </div>
+        <p class="bcol__hint">${c.hint}</p>
+        ${items.map(j => {
+          const d = dayDiff(j.due);
+          const dueTone = d < 0 ? 'bad' : d === 0 ? 'warn' : '';
+          const dueText = d < 0 ? 'เลย ' + Math.abs(d) + ' วัน' : d === 0 ? 'วันนี้' : 'อีก ' + d + ' วัน';
+          return `<article class="jcard" data-job="${j.id}">
+            <div class="jcard__top">
+              <span class="avatar" style="width:26px;height:26px;font-size:.7rem">${j.customer === 'ลูกค้าทั่วไป' ? icon('user') : env.esc(j.customer.replace(/^คุณ/, '').slice(0, 1))}</span>
+              <span class="jcard__who"><b>${env.esc(j.customer)}</b><small>${env.esc(j.item)}</small></span>
             </div>
-          </article>`).join('') || `<div class="empty" style="padding:1rem"><span>ไม่มีงานในคอลัมน์นี้</span></div>`}
+            <div class="jcard__meta">
+              <span class="badge ${dueTone ? 'badge--' + dueTone : ''}">${icon('clock')} ${dueText}</span>
+              <span class="jcard__amt num">${env.money(j.amount)}</span>
+            </div>
+            <div class="jcard__foot">
+              <span class="micro muted">${icon('user')} ${env.esc(j.staff)}</span>
+              <span class="row" style="gap:.2rem;margin-left:auto">
+                ${c.id !== 'new' ? `<button class="btn btn--sm btn--ghost" data-move="${j.id}" data-dir="-1" aria-label="ย้อนสถานะ">${icon('arrowLeft')}</button>` : ''}
+                ${c.id !== 'sent' ? `<button class="btn btn--sm btn--quiet" data-move="${j.id}" data-dir="1">${icon('arrowRight')}</button>` : ''}
+              </span>
+            </div>
+          </article>`;
+        }).join('') || `<div class="empty bcol__empty"><span>ไม่มีงานในคอลัมน์นี้</span></div>`}
       </section>`;
     }).join('')}
   </div>`;
@@ -54,15 +84,45 @@ export function render(env) {
 
 export function mount(root, env) {
   const s = env.state;
+
   root.addEventListener('click', e => {
-    const b = e.target.closest('[data-move]');
-    if (!b) return;
-    const j = s.jobs.find(x => x.id === b.dataset.move);
+    const mv = e.target.closest('[data-move]');
+    if (mv) {
+      e.stopPropagation();
+      const j = s.jobs.find(x => x.id === mv.dataset.move);
+      if (!j) return;
+      const i = COLS.findIndex(c => c.id === j.status);
+      const next = Math.min(COLS.length - 1, Math.max(0, i + Number(mv.dataset.dir)));
+      j.status = COLS[next].id;
+      env.save(); env.refresh();
+      env.toast('ย้ายงานเป็น “' + COLS[next].name + '” แล้ว');
+      return;
+    }
+
+    const card = e.target.closest('[data-job]');
+    if (!card) return;
+    const j = s.jobs.find(x => x.id === card.dataset.job);
     if (!j) return;
-    const i = COLS.findIndex(c => c.id === j.status);
-    const next = Math.min(COLS.length - 1, Math.max(0, i + Number(b.dataset.dir)));
-    j.status = COLS[next].id;
-    env.save(); env.refresh();
-    env.toast('ย้ายงานเป็น “' + COLS[next].name + '” แล้ว');
+    const d = dayDiff(j.due);
+    env.modal({
+      title: j.customer + ' · ' + j.id,
+      body: `<div class="stack--sm">
+        <div class="row" style="justify-content:space-between"><span class="muted">รายการ</span><b>${env.esc(j.item)}</b></div>
+        <div class="row" style="justify-content:space-between"><span class="muted">ผู้รับผิดชอบ</span><b>${env.esc(j.staff)}</b></div>
+        <div class="row" style="justify-content:space-between"><span class="muted">กำหนดส่ง</span><b>${new Date(j.due).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}${d < 0 ? ' (เลยกำหนด)' : ''}</b></div>
+        <div class="row" style="justify-content:space-between"><span class="muted">มูลค่า</span><b>${env.money(j.amount)}</b></div>
+        <div class="row" style="justify-content:space-between"><span class="muted">สถานะ</span><b>${COLS.find(c => c.id === j.status).name}</b></div>
+      </div>`,
+      footer: `${COLS.filter(c => c.id !== j.status).map(c =>
+        `<button class="btn ${c.id === 'sent' ? 'btn--pri' : ''}" data-set="${c.id}">ย้ายไป “${c.name}”</button>`).join('')}
+        <button class="btn btn--ghost" data-close>ปิด</button>`
+    });
+    root.querySelectorAll('#modal [data-set]').forEach(b => {
+      b.onclick = () => {
+        j.status = b.dataset.set;
+        env.save(); env.closeModal(); env.refresh();
+        env.toast('ย้ายงานเป็น “' + COLS.find(c => c.id === j.status).name + '” แล้ว');
+      };
+    });
   });
 }
