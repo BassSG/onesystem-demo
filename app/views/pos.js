@@ -1,6 +1,6 @@
 /* views/pos.js — ขายหน้าร้าน */
 import { icon } from '../icons.js';
-import { pageHead, receiptHTML, totals } from '../ui.js';
+import { pageHead, receiptHTML, totals, meter } from '../ui.js';
 
 export const meta = {
   id: 'pos', title: 'ขายหน้าร้าน',
@@ -8,13 +8,23 @@ export const meta = {
   group: 'งานประจำวัน', icon: 'cart'
 };
 
-let memberDisc = true;   /* สถานะหน้าจอ (ไม่ต้องเก็บลงดิสก์) */
+const CAT_COLORS = ['#0B6B53', '#B45309', '#1D4ED8', '#7C3AED', '#B42318', '#0E7490'];
+let query = '';
+let activeCat = '*';
 
 export function render(env) {
   const s = env.state;
-  const cart = s.cart;
-  const t = totals(cart.map(l => ({ price: l.price, qty: l.qty })), s.settings, memberDisc && cart.length > 0);
+  const cart = s.cart || [];
   const cats = [...new Set(s.products.map(p => p.cat))];
+  const colorOf = cat => CAT_COLORS[cats.indexOf(cat) % CAT_COLORS.length] || 'var(--accent)';
+  const member = s.members.find(m => m.id === s.cartMember) || null;
+  const t = totals(cart.map(l => ({ price: l.price, qty: l.qty })), s.settings, !!member && cart.length > 0);
+  const qty = cart.reduce((a, l) => a + l.qty, 0);
+
+  const visible = s.products.filter(p =>
+    (activeCat === '*' || p.cat === activeCat) &&
+    (!query || p.name.toLowerCase().includes(query))
+  );
 
   return pageHead(
     'ขายหน้าร้าน',
@@ -23,58 +33,83 @@ export function render(env) {
   ) + `
   <div class="pos">
     <section>
-      <div class="toolbar" style="margin-bottom:.7rem">
+      <div class="toolbar" style="margin-bottom:.8rem">
         <label style="position:relative;flex:1;min-width:180px">
-          <input class="input" id="posSearch" placeholder="ค้นหา ${env.esc(env.biz.itemWord)} หรือหมวด…" aria-label="ค้นหาสินค้า">
+          <input class="input" id="posSearch" value="${env.esc(query)}" placeholder="ค้นหา ${env.esc(env.biz.itemWord)} หรือหมวด…" aria-label="ค้นหาสินค้า">
         </label>
         <div class="tabs" id="posCats" role="tablist">
-          <button role="tab" aria-selected="true" data-cat="*">ทั้งหมด</button>
-          ${cats.map(c => `<button role="tab" aria-selected="false" data-cat="${env.esc(c)}">${env.esc(c)}</button>`).join('')}
+          <button role="tab" aria-selected="${activeCat === '*'}" data-cat="*">ทั้งหมด</button>
+          ${cats.map(c => `<button role="tab" aria-selected="${activeCat === c}" data-cat="${env.esc(c)}">${env.esc(c)}</button>`).join('')}
         </div>
       </div>
 
       <div class="pgrid" id="posGrid">
-        ${s.products.map(p => `
-          <button class="pcard" data-add="${p.id}" data-name="${env.esc(p.name.toLowerCase())}" data-cat="${env.esc(p.cat)}"
-            ${p.stock <= 0 ? 'disabled' : ''}>
-            <span class="pcard__cat">${env.esc(p.cat)}</span>
+        ${visible.map(p => {
+          const left = p.stock - (cart.find(l => l.pid === p.id)?.qty || 0);
+          const low = p.stock <= p.min;
+          const unlimited = p.stock >= 900;     /* บริการที่ไม่นับสต็อก */
+          return `<button class="tile" data-add="${p.id}" ${left <= 0 ? 'disabled' : ''} style="--cat:${colorOf(p.cat)}">
+            <span class="tile__top">
+              <span class="tile__cat">${env.esc(p.cat)}</span>
+              <span class="tile__stock" style="${low ? 'color:var(--warn);font-weight:650' : ''}">${unlimited ? 'ไม่จำกัด' : 'เหลือ ' + left}</span>
+            </span>
             <b>${env.esc(p.name)}</b>
-            <span class="pcard__price num">${env.money(p.price)}</span>
-            <span class="pcard__stock ${p.stock <= p.min ? 'is-low' : ''}">คงเหลือ ${p.stock}</span>
-          </button>`).join('')}
+            <span class="tile__price">${env.money(p.price)}</span>
+            ${unlimited ? '' : `<span class="tile__meter">${meter(p.stock, Math.max(p.min * 3, p.stock), low ? 'warn' : '')}</span>`}
+          </button>`;
+        }).join('') || `<div class="empty" style="grid-column:1/-1"><b>ไม่พบสินค้า</b><span>ลองเปลี่ยนคำค้นหรือหมวด</span></div>`}
       </div>
     </section>
 
     <aside class="cart card">
-      <div class="card__h"><h3>${icon('cart')} ตะกร้า</h3><span class="spacer"></span>
-        <span class="badge">${cart.reduce((a, l) => a + l.qty, 0)} ชิ้น</span></div>
+      <div class="card__h">
+        <h3>${icon('cart')} ตะกร้า</h3>
+        <span class="spacer"></span>
+        <span class="badge">${qty} ชิ้น</span>
+        ${cart.length ? `<button class="btn btn--ghost btn--sm" id="posClear" aria-label="ล้างตะกร้า">${icon('trash')}</button>` : ''}
+      </div>
+
       <div class="cart__body">
         ${cart.length ? cart.map((l, i) => `
           <div class="cline">
-            <div class="cline__n"><b>${env.esc(l.name)}</b><small>${env.money(l.price)} / ชิ้น</small></div>
-            <div class="stepper stepper--sm">
-              <button data-dec="${i}" aria-label="ลด">−</button><span>${l.qty}</span><button data-inc="${i}" aria-label="เพิ่ม">+</button>
+            <div class="cline__row">
+              <div class="cline__n"><b>${env.esc(l.name)}</b><small>${env.money(l.price)} × ${l.qty}</small></div>
+              <b class="num">${env.money(l.price * l.qty)}</b>
             </div>
-            <b class="num">${env.money(l.price * l.qty)}</b>
-            <button class="btn btn--ghost btn--sm" data-del="${i}" aria-label="ลบ">${icon('trash')}</button>
+            <div class="cline__row">
+              <div class="cline__qty">
+                <span class="stepper"><button data-dec="${i}" aria-label="ลดจำนวน">−</button><span>${l.qty}</span><button data-inc="${i}" aria-label="เพิ่มจำนวน">+</button></span>
+                <button class="btn btn--ghost btn--sm" data-del="${i}" aria-label="ลบรายการ">${icon('trash')}</button>
+              </div>
+            </div>
           </div>`).join('')
-        : `<div class="empty"><b>ยังไม่มีสินค้า</b><span>กดสินค้าทางซ้ายเพื่อเริ่มบิล</span></div>`}
+        : `<div class="empty cart__empty"><b>ยังไม่มีสินค้าในตะกร้า</b><span>กดสินค้าทางซ้ายเพื่อเริ่มบิล</span></div>`}
       </div>
+
       <div class="card__f cart__sum">
-        <label class="check" style="margin-bottom:.5rem">
-          <input type="checkbox" id="posMember" ${memberDisc ? 'checked' : ''}> ใช้ส่วนลดสมาชิก ${s.settings.discountMember}%
+        <label class="field" style="gap:.25rem">
+          <span class="micro muted">ลูกค้า / สมาชิก</span>
+          <select class="select" id="posMember" style="min-height:36px">
+            <option value="">ลูกค้าทั่วไป (ไม่ใช้ส่วนลด)</option>
+            ${s.members.map(m => `<option value="${m.id}" ${s.cartMember === m.id ? 'selected' : ''}>${env.esc(m.name)} · ${m.tier} · ${env.fmt(m.points)} แต้ม</option>`).join('')}
+          </select>
         </label>
-        <div class="row" style="justify-content:space-between"><span>ยอดรวมสินค้า</span><b class="num">${env.money(t.subtotal)}</b></div>
-        ${t.discount ? `<div class="row" style="justify-content:space-between"><span>ส่วนลดสมาชิก</span><b class="num">-${env.money(t.discount)}</b></div>` : ''}
-        <div class="row" style="justify-content:space-between"><span>ก่อน VAT</span><b class="num">${env.money(t.base)}</b></div>
-        <div class="row" style="justify-content:space-between"><span>VAT ${s.settings.vat}%</span><b class="num">${env.money(t.vat)}</b></div>
-        <div class="row cart__tot" style="justify-content:space-between"><b>ยอดสุทธิ</b><b class="num">${env.money(t.total)}</b></div>
+
+        <div class="sum-box">
+          <div class="row" style="justify-content:space-between"><span>ยอดรวมสินค้า</span><b class="num">${env.money(t.subtotal)}</b></div>
+          ${t.discount ? `<div class="row" style="justify-content:space-between"><span>ส่วนลดสมาชิก ${s.settings.discountMember}%</span><b class="num" style="color:var(--ok)">-${env.money(t.discount)}</b></div>` : ''}
+          <div class="row" style="justify-content:space-between"><span>ก่อน VAT</span><b class="num">${env.money(t.base)}</b></div>
+          <div class="row" style="justify-content:space-between"><span>VAT ${s.settings.vat}%</span><b class="num">${env.money(t.vat)}</b></div>
+        </div>
+        <div class="cart__tot"><b>ยอดสุทธิ</b><b class="num">${env.money(t.total)}</b></div>
+
         <div class="pays">
           ${[['QR PromptPay', 'QR'], ['เงินสด', 'เงินสด'], ['บัตร', 'บัตร']].map(([v, label], i) => `
             <label class="pay"><input type="radio" name="pay" value="${v}" ${i === 0 ? 'checked' : ''}><span>${label}</span></label>`).join('')}
         </div>
-        <button class="btn btn--pri btn--block" id="posPay" style="margin-top:.6rem" ${cart.length ? '' : 'disabled'}>
-          ${icon('check')} ชำระเงิน · ออกใบเสร็จ
+
+        <button class="btn btn--pri btn--block" id="posPay" style="margin-top:.6rem;min-height:46px" ${cart.length ? '' : 'disabled'}>
+          ${icon('check')} ชำระเงิน ${cart.length ? '· ' + env.money(t.total) : ''}
         </button>
       </div>
     </aside>
@@ -83,24 +118,23 @@ export function render(env) {
 
 export function mount(root, env) {
   const s = env.state;
-  const grid = root.querySelector('#posGrid');
   const search = root.querySelector('#posSearch');
 
-  const filter = () => {
-    const q = (search.value || '').trim().toLowerCase();
-    const active = root.querySelector('#posCats [aria-selected="true"]').dataset.cat;
-    [...grid.children].forEach(c => {
-      const okQ = !q || c.dataset.name.includes(q);
-      const okC = active === '*' || c.dataset.cat === active;
-      c.classList.toggle('hide', !(okQ && okC));
-    });
-  };
-  search.addEventListener('input', filter);
+  search.addEventListener('input', () => {
+    query = search.value;
+    clearTimeout(search._t);
+    search._t = setTimeout(() => {
+      const pos = search.selectionStart;
+      env.refresh();
+      const el = document.querySelector('#posSearch');
+      if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+    }, 260);
+  });
 
   root.querySelector('#posCats').addEventListener('click', e => {
     const b = e.target.closest('[data-cat]'); if (!b) return;
-    root.querySelectorAll('#posCats [data-cat]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-    filter();
+    activeCat = b.dataset.cat;
+    env.refresh();
   });
 
   root.addEventListener('click', e => {
@@ -127,15 +161,20 @@ export function mount(root, env) {
     }
     const del = e.target.closest('[data-del]');
     if (del) { s.cart.splice(+del.dataset.del, 1); env.refresh(); return; }
+    if (e.target.closest('#posClear')) {
+      s.cart = []; s.cartMember = ''; env.save(); env.refresh(); env.toast('ล้างตะกร้าแล้ว');
+    }
   });
 
-  root.querySelector('#posMember').addEventListener('change', e => {
-    memberDisc = e.target.checked; env.refresh();
+  root.querySelector('#posMember')?.addEventListener('change', e => {
+    s.cartMember = e.target.value; env.save(); env.refresh();
   });
 
-  root.querySelector('#posPay').addEventListener('click', () => {
+  root.querySelector('#posPay')?.addEventListener('click', () => {
     if (!s.cart.length) return;
-    const t = totals(s.cart.map(l => ({ price: l.price, qty: l.qty })), s.settings, memberDisc);
+    const member = s.members.find(m => m.id === s.cartMember) || null;
+    const t = totals(s.cart.map(l => ({ price: l.price, qty: l.qty })), s.settings, !!member);
+
     const d = new Date();
     const ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
     const seq = String(s.receipts.filter(r => r.no.includes(ymd)).length + 1).padStart(3, '0');
@@ -143,7 +182,7 @@ export function mount(root, env) {
 
     const r = {
       no: 'RC-' + ymd + '-' + seq, at: Date.now(),
-      customer: memberDisc ? (s.members[0] ? s.members[0].name : 'ลูกค้าทั่วไป') : 'ลูกค้าทั่วไป',
+      customer: member ? member.name : 'ลูกค้าทั่วไป',
       lines: s.cart.map(l => ({ name: l.name, price: l.price, cost: l.cost, qty: l.qty })),
       subtotal: t.subtotal, discount: t.discount, base: t.base, vat: t.vat, total: t.total, pay
     };
@@ -153,9 +192,8 @@ export function mount(root, env) {
       if (p) p.stock = Math.max(0, p.stock - l.qty);
     });
     s.receipts.unshift(r);
-    const mem = s.members.find(m => m.name === r.customer);
-    if (mem) { mem.points += Math.floor(r.total / 50); mem.spent += r.total; }
-    s.cart = [];
+    if (member) { member.points += Math.floor(r.total / 50); member.spent += r.total; }
+    s.cart = []; s.cartMember = '';
     env.save();
     env.refresh();
 

@@ -204,7 +204,7 @@ img,svg{max-width:100%}
 .side__top{padding:1rem 1rem .8rem; display:flex; align-items:center; gap:.6rem; border-bottom:1px solid rgba(255,255,255,.08)}
 .side__mark{width:34px; height:34px; border-radius:10px; background:var(--accent); display:grid; place-items:center; color:#fff; flex:none}
 .side__name{color:#fff; font-weight:640; font-size:.95rem; line-height:1.2}
-.side__name small{display:block; font-size:.72rem; letter-spacing:0; color:#9AA8C4; font-weight:600}
+.side__name small{display:block; font-size:.72rem; letter-spacing:0; color:#9AA8C4; font-weight:600; white-space:nowrap}
 .side__shop{margin:.8rem 1rem; padding:.6rem .7rem; border-radius:10px; background:rgba(255,255,255,.06); display:flex; gap:.6rem; align-items:center}
 .side__shop b{display:block; color:#fff; font-size:.88rem; line-height:1.3}
 .side__shop small{font-size:.72rem; color:#93A1BD}
@@ -260,7 +260,8 @@ img,svg{max-width:100%}
 @media (max-width:620px){
   .topbar__title{display:none}
   .topbar label>span{display:none}
-  .topbar .select{max-width:120px}
+  .topbar .select{max-width:46vw; font-size:.8rem}
+  .demo-flag{order:9}
 }
 @media print{
   body *{visibility:hidden}
