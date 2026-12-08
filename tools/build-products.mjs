@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRODUCTS, BUNDLE } from '../data/products.js';
+import { INDUSTRIES } from '../data/industries.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const money = n => '฿' + n.toLocaleString('th-TH');
@@ -29,6 +30,7 @@ const NAV = (up = '') => `
     </a>
     <nav class="lpnav__links" aria-label="เมนูหลัก">
       <a href="${up}index.html#products">ระบบทั้งหมด</a>
+      <a href="${up}index.html#industries">ตามธุรกิจ</a>
       <a href="${up}index.html#bundle">แพ็กเกจรวม</a>
       <a href="${up}quote/">ใบสั่งงาน</a>
       <a href="${up}app/">ระบบเต็ม</a>
@@ -261,6 +263,23 @@ function storefront() {
           <span class="pcard__i">${ICON(p.icon, 22)}</span>
           <span class="pcard__n"><b>${p.name}</b><small>${p.pain}</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>${money(p.price)}</b></span>${ICON('arrow', 15)}</span>
+        </a>`).join('')}
+    </div>
+  </section>
+
+  <section class="lpsec lp" id="industries">
+    <div class="lphead">
+      <span class="eyebrow">ตามประเภทธุรกิจ</span>
+      <h2>ร้านพี่เบสเป็นแบบไหน — เริ่มตรงนั้นเลย</h2>
+      <p>แต่ละธุรกิจเจ็บคนละเรื่อง หน้าธุรกิจจะพาไปดูระบบที่ร้านแบบนั้นใช้จริง พร้อมเดโมที่ตั้งค่าให้แล้ว</p>
+    </div>
+    <div class="indgrid">
+      ${INDUSTRIES.map(x => `
+        <a class="indcard" href="for/${x.id}/" style="--pc:${x.color}">
+          <span class="indcard__i">${ICON(x.icon, 20)}</span>
+          <b>${x.name}</b>
+          <small>${x.headline}</small>
+          <span class="indcard__go">ดูระบบที่ร้านแบบนี้ใช้ ${ICON('arrow', 14)}</span>
         </a>`).join('')}
     </div>
   </section>

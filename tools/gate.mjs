@@ -27,7 +27,9 @@ const FILES = [
     .map(v => `app/views/${v}.js`),
   'app/micro.js', 'app/micro.css', 'data/products.js',
   ...['pos', 'queue', 'jobs', 'members', 'stock', 'documents', 'reports', 'automation', 'settings', 'integrations']
-    .flatMap(v => [`demo/${v}/index.html`, `p/${v}/index.html`, `assets/img/p-${v}.jpg`])
+    .flatMap(v => [`demo/${v}/index.html`, `p/${v}/index.html`, `assets/img/p-${v}.jpg`]),
+  'data/industries.js',
+  ...['cafe', 'clinic', 'auto', 'service'].map(v => `for/${v}/index.html`)
 ];
 const missing = FILES.filter(f => !existsSync(path.join(ROOT, f)));
 missing.length ? fail('ไฟล์ครบ', 'ขาด: ' + missing.join(', ')) : pass('ไฟล์ครบ', FILES.length + ' ไฟล์');
@@ -46,8 +48,8 @@ for (const f of ['app/ui.js', 'app/icons.js', 'app/biz-config.js']) {
 }
 
 /* 3) หน้าเว็บตอบ 200 */
-const PAGES = ['/', '/p/pos/', '/p/queue/', '/demo/pos/?biz=cafe', '/demo/queue/?biz=clinic',
-  '/app/?biz=cafe', '/app/?biz=clinic', '/quote/'];
+const PAGES = ['/', '/p/pos/', '/p/queue/', '/for/cafe/', '/for/clinic/',
+  '/demo/pos/?biz=cafe', '/demo/queue/?biz=clinic', '/app/?biz=cafe', '/app/?biz=clinic', '/quote/'];
 for (const p of PAGES) {
   try {
     const r = await fetch(BASE + p);
@@ -66,6 +68,8 @@ const CASES = [
   { url: BASE + '/', must: ['ONESYSTEM', 'ซื้อเฉพาะระบบ', '10 ระบบ', 'เริ่มต้น'], name: 'หน้าร้านค้า' },
   { url: BASE + '/p/pos/', must: ['ขายสินค้าและบริการ', 'ลองเดโมระบบนี้', 'เริ่มต้น'], name: 'หน้าสินค้า · ขาย' },
   { url: BASE + '/p/queue/', must: ['จองคิว / นัดหมาย', 'ได้อะไรกลับไป', 'ขอใบเสนอราคา'], name: 'หน้าสินค้า · คิว' },
+  { url: BASE + '/for/cafe/', must: ['คาเฟ่', 'ปัญหาที่เจอบ่อย', 'ลองเดโม'], name: 'ตามธุรกิจ · คาเฟ่' },
+  { url: BASE + '/for/clinic/', must: ['คลินิก', 'ระบบที่ร้านแบบนี้ใช้จริง', 'ตารางคิว'], name: 'ตามธุรกิจ · คลินิก' },
   { url: BASE + '/demo/pos/?biz=cafe', must: ['ขายหน้าร้าน', 'ตะกร้า', 'ชำระเงิน'], name: 'เดโม · ขาย' },
   { url: BASE + '/demo/queue/?biz=clinic', must: ['คิว / นัดหมาย', 'ตารางเวลาวันนี้', 'คิวถัดไป'], name: 'เดโม · คิว' },
   { url: BASE + '/app/?biz=cafe', must: ['ภาพรวมร้าน', 'ยอดขายวันนี้', 'ต้องทำวันนี้', 'บิลล่าสุด'], name: 'ระบบเต็ม · ภาพรวม' },
