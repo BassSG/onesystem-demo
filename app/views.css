@@ -59,8 +59,10 @@
 }
 
 /* ---------- คิว ---------- */
-.qrow{display:grid;grid-template-columns:64px 1fr auto auto;gap:.7rem;align-items:center;padding:.6rem .7rem;
+.qrow{display:grid;grid-template-columns:64px 1fr auto;gap:.7rem;align-items:center;padding:.6rem .7rem;
   border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.qrow__act{display:flex;align-items:center;justify-content:flex-end;gap:.35rem;flex-wrap:wrap}
+@media (max-width:560px){.qrow{grid-template-columns:52px 1fr}.qrow__act{grid-column:1 / -1;justify-content:flex-start}}
 .qrow--free{border-style:dashed;background:var(--surface-2)}
 .qrow__t{font-weight:660;color:var(--ink);font-variant-numeric:tabular-nums}
 .qrow small{color:var(--muted);font-size:.78rem}

@@ -41,8 +41,7 @@ export function render(env) {
             <span class="qrow__t">${b.time}</span>
             <span><b class="strong">${env.esc(b.customer)}</b><br>
               <small>${env.esc(b.service)} · ${env.esc(b.staff)}</small></span>
-            ${statusBadge(label, tone)}
-            <span class="row" style="gap:.25rem">
+            <span class="qrow__act">${statusBadge(label, tone)}
               ${b.status === 'booked' ? `<button class="btn btn--sm" data-set="${b.id}" data-to="confirmed">ยืนยัน</button>` : ''}
               ${b.status === 'confirmed' ? `<button class="btn btn--sm btn--pri" data-set="${b.id}" data-to="done">เสร็จสิ้น</button>` : ''}
               ${b.status !== 'done' && b.status !== 'cancel' ? `<button class="btn btn--sm btn--ghost" data-set="${b.id}" data-to="cancel" aria-label="ยกเลิก">${icon('x')}</button>` : ''}
