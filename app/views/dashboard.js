@@ -82,8 +82,8 @@ export function render(env) {
       deltaPct: pctDelta(avgBill, yestR.length ? sum(yestR, r => r.total) / yestR.length : 0)
     })}
     ${kpiRich({
-      label: 'ของใกล้หมด', value: low.length + ' รายการ', icon: icon('alert'),
-      sub: low.length ? 'ต้องสั่งเพิ่มก่อนขายขาด' : 'สต็อกยังพอ'
+      label: 'ของใกล้หมด', value: String(low.length), icon: icon('alert'),
+      sub: low.length ? 'รายการ · ' + low.slice(0, 2).map(p => p.name).join(', ') : 'สต็อกยังพอ'
     })}
   </div>
 
@@ -125,7 +125,7 @@ export function render(env) {
               <span class="strong">${env.esc(name)}</span>
               <span class="muted num">${qty} ชิ้น</span>
             </div>
-            ${meter(qty, maxTop)}
+            <span class="meter meter--soft" style="margin-top:.3rem"><i style="width:${Math.round(qty / maxTop * 100)}%"></i></span>
           </div>`).join('') : '<div class="empty"><span>วันนี้ยังไม่มีการขาย</span></div>'}
       </div>
     </section>
@@ -137,7 +137,7 @@ export function render(env) {
         ${recent.map(r => `
           <div class="billrow">
             <span class="billrow__who">
-              <span class="avatar" style="width:28px;height:28px;font-size:.72rem">${env.esc(String(r.customer).slice(0, 1))}</span>
+              <span class="avatar" style="width:28px;height:28px;font-size:.72rem">${r.customer === 'ลูกค้าทั่วไป' ? icon('user') : env.esc(String(r.customer).slice(0, 1))}</span>
               <span><b class="billrow__no">${env.esc(r.no)}</b><br><span class="micro muted">${env.esc(r.customer)}</span></span>
             </span>
             <span class="billrow__time muted micro">${new Date(r.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>

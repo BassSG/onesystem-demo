@@ -144,6 +144,9 @@
 .meter{display:block; height:5px; border-radius:99px; background:var(--line-2); overflow:hidden}
 .meter > i{display:block; height:100%; border-radius:99px; background:var(--accent); transition:width .3s var(--ease)}
 .meter--warn > i{background:var(--warn)}
+.meter--soft{height:4px; background:#EDF1F6}
+.meter--soft > i{background:#8FCFBB}
+.todo__i svg{width:16px; height:16px; color:#8A5A12}
 .meter--bad > i{background:var(--bad)}
 
 .paybadge{display:inline-grid; place-items:center; min-width:34px; height:20px; padding:0 .38rem; border-radius:6px;

@@ -29,7 +29,7 @@ export function bars(values, labels, opt = {}) {
     const x = i * (bw + gap), y = padT + inner - bh;
     const last = i === values.length - 1;
     return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}"
-      rx="4" fill="${last ? 'var(--accent)' : '#CFE3DC'}"><title>${labels[i] || ''} · ${opt.fmt ? opt.fmt(v) : v}</title></rect>
+      rx="5" fill="${last ? 'var(--accent)' : '#C2DED4'}"><title>${labels[i] || ''} · ${opt.fmt ? opt.fmt(v) : v}</title></rect>
       <text x="${(x + bw / 2).toFixed(1)}" y="${h - 5}" text-anchor="middle" font-size="10" fill="var(--muted)">${labels[i] || ''}</text>`;
   }).join('');
   const top = `<text x="${w}" y="11" text-anchor="end" font-size="10" fill="var(--muted)">${opt.top || ''}</text>`;
