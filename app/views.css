@@ -169,6 +169,16 @@
 .tile__price{font-size:1rem; font-weight:660; color:var(--ink); font-variant-numeric:tabular-nums}
 .tile__meter{margin-top:.2rem; opacity:.55}
 
+/* การ์ดแบบไม่มีรูป — ใช้สัญลักษณ์หมวดบนพื้นสีนุ่ม */
+.tile__head{display:flex; align-items:center; gap:.5rem; margin-bottom:.5rem}
+.tile__meta{display:grid; gap:.05rem; text-align:left}
+.tile__glyph{
+  display:inline-grid; place-items:center; width:36px; height:36px; flex:none; border-radius:10px;
+  background:var(--line-2); color:var(--cat, var(--accent));
+  background:color-mix(in srgb, var(--cat, var(--accent)) 12%, #fff);
+}
+.tile__glyph svg{width:18px; height:18px; stroke-width:1.6}
+
 /* การ์ดสินค้าที่มีรูป */
 .tile.tile--img{padding:0 !important; display:block}
 .tile--img .tile__media{display:block; aspect-ratio:1 / 1; overflow:hidden; background:#F1EDE6}

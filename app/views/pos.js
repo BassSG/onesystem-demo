@@ -9,6 +9,11 @@ export const meta = {
 };
 
 const CAT_COLORS = ['#0B6B53', '#B45309', '#1D4ED8', '#7C3AED', '#B42318', '#0E7490'];
+const CAT_ICON = {
+  'ผม': 'scissors', 'สีผม': 'scissors', 'บำรุง': 'heart', 'หัตถการ': 'heart', 'ตรวจ': 'heart',
+  'น้ำมัน': 'wrench', 'ไส้กรอง': 'box', 'เบรก': 'wrench', 'ไฟฟ้า': 'wrench', 'ยาง': 'box', 'ค่าแรง': 'wrench'
+};
+const catIcon = cat => CAT_ICON[cat] || 'tag';
 let query = '';
 let activeCat = '*';
 
@@ -58,9 +63,12 @@ export function render(env) {
             </span>
           </button>`;
           return `<button class="tile" data-add="${p.id}" ${left <= 0 ? 'disabled' : ''} style="--cat:${colorOf(p.cat)}">
-            <span class="tile__top">
-              <span class="tile__cat">${env.esc(p.cat)}</span>
-              ${stockTag}
+            <span class="tile__head">
+              <span class="tile__glyph">${icon(catIcon(p.cat))}</span>
+              <span class="tile__meta">
+                <span class="tile__cat">${env.esc(p.cat)}</span>
+                ${stockTag}
+              </span>
             </span>
             <b>${env.esc(p.name)}</b>
             <span class="tile__price">${env.money(p.price)}</span>
@@ -96,7 +104,7 @@ export function render(env) {
       </div>
 
       <div class="card__f cart__sum">
-        <label class="field" style="gap:.25rem">
+        <label class="field ${cart.length ? '' : 'hide'}" style="gap:.25rem">
           <span class="micro muted">ลูกค้า / สมาชิก</span>
           <select class="select" id="posMember" style="min-height:36px">
             <option value="">ลูกค้าทั่วไป (ไม่ใช้ส่วนลด)</option>
@@ -104,20 +112,20 @@ export function render(env) {
           </select>
         </label>
 
-        <div class="sum-box">
+        <div class="sum-box ${cart.length ? '' : 'hide'}">
           <div class="row" style="justify-content:space-between"><span>ยอดรวมสินค้า</span><b class="num">${env.money(t.subtotal)}</b></div>
           ${t.discount ? `<div class="row" style="justify-content:space-between"><span>ส่วนลดสมาชิก ${s.settings.discountMember}%</span><b class="num" style="color:var(--ok)">-${env.money(t.discount)}</b></div>` : ''}
           <div class="row" style="justify-content:space-between"><span>ก่อน VAT</span><b class="num">${env.money(t.base)}</b></div>
           <div class="row" style="justify-content:space-between"><span>VAT ${s.settings.vat}%</span><b class="num">${env.money(t.vat)}</b></div>
         </div>
-        <div class="cart__tot"><b>ยอดสุทธิ</b><b class="num">${env.money(t.total)}</b></div>
+        <div class="cart__tot ${cart.length ? '' : 'hide'}"><b>ยอดสุทธิ</b><b class="num">${env.money(t.total)}</b></div>
 
-        <div class="pays">
+        <div class="pays ${cart.length ? '' : 'hide'}">
           ${[['QR PromptPay', 'QR'], ['เงินสด', 'เงินสด'], ['บัตร', 'บัตร']].map(([v, label], i) => `
             <label class="pay"><input type="radio" name="pay" value="${v}" ${i === 0 ? 'checked' : ''}><span>${label}</span></label>`).join('')}
         </div>
 
-        <button class="btn btn--pri btn--block" id="posPay" style="margin-top:.6rem;min-height:46px" ${cart.length ? '' : 'disabled'}>
+        <button class="btn btn--pri btn--block ${cart.length ? '' : 'hide'}" id="posPay" style="margin-top:.6rem;min-height:46px">
           ${icon('check')} ชำระเงิน ${cart.length ? '· ' + env.money(t.total) : ''}
         </button>
       </div>

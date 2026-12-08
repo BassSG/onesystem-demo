@@ -35,7 +35,11 @@ const P = {
   edit: '<path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="m14.5 5.5 4 4"/>',
   tag: '<path d="M4 12.5V4h8.5L21 12.5 12.5 21 4 12.5Z"/><circle cx="8" cy="8" r="1.4"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
-  send: '<path d="M21 4 3 11l7 2 2 7 9-16Z"/><path d="m10 13 4-4"/>'
+  send: '<path d="M21 4 3 11l7 2 2 7 9-16Z"/><path d="m10 13 4-4"/>',
+  heart: '<path d="M12 20s-7-4.3-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.7 12 20 12 20Z"/>',
+  scissors: '<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 18M20 6 8.2 16.2"/>',
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4-2.6-2.6 9.4-9.4Z"/><path d="M4 20l3-3"/><path d="M9 5l2 2M5 9l2 2"/>',
+  cup: '<path d="M4 8h12v5a6 6 0 0 1-12 0V8Z"/><path d="M16 9h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M7 3v2M11 3v2"/>'
 };
 
 export function icon(name, cls = 'i') {
