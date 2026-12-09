@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ใบสั่งงาน / ประเมินงบ — ONESYSTEM</title>
-<meta name="description" content="ติ๊กโมดูลที่ร้านต้องใช้ ประเมินช่วงงบ และรับใบสรุปงานพร้อมรหัสอ้างอิง">
+<meta name="description" content="เลือกงานย่อยที่ร้านอยากเริ่ม ดูราคาเริ่มต้นและเวลาประมาณ แล้วทำใบสรุปงานได้">
 <link rel="stylesheet" href="../assets/common.css">
 <link rel="stylesheet" href="../assets/landing.css">
 <link rel="stylesheet" href="../assets/motion.css">
@@ -67,8 +67,8 @@
 <main class="lp" style="padding-block:2.4rem 4rem">
   <div class="qhead reveal">
     <span class="eyebrow">ใบสั่งงาน / ประเมินงบ</span>
-    <h1>บอกว่าอยากได้อะไร เดี๋ยวสรุปเป็นใบงานให้</h1>
-    <p>ติ๊กโมดูลที่ร้านต้องใช้ เลือกขนาดร้านและช่องทาง — ระบบประเมินช่วงงบและทำใบสรุปงานพร้อมรหัสอ้างอิงให้ส่งต่อได้ทันที</p>
+    <h1>เลือกงานเล็กที่อยากเริ่มก่อน</h1>
+    <p>เลือกงานย่อยหนึ่งอย่าง ดูราคาเริ่มต้นและเวลาประมาณ 2–4 ชั่วโมง จากนั้นทำใบสรุปไว้คุยรายละเอียดต่อได้เลย</p>
   </div>
 
   <div class="qgrid">
@@ -82,12 +82,12 @@
       </section>
 
       <section class="card qstep">
-        <div class="card__h"><h3>โมดูลที่ต้องใช้</h3>
+        <div class="card__h"><h3>งานย่อยที่อยากเริ่ม</h3>
           <span class="spacer"></span>
-          <button class="btn btn--sm btn--quiet" id="pickAll" type="button">เลือกครบทั้งหมด</button>
+          <button class="btn btn--sm btn--quiet" id="pickAll" type="button">เลือกทั้งหมด</button>
         </div>
         <div class="card__b">
-          <p class="hint" style="margin-bottom:.6rem">โมดูลหลัก 4 ตัวรวมอยู่ในราคาเริ่มต้นแล้ว ที่เหลือเลือกเพิ่มได้ตามที่ร้านใช้จริง</p>
+          <p class="hint" style="margin-bottom:.6rem">ราคาในแต่ละรายการเป็นงานขนาดเล็กตามตัวอย่าง ใช้เวลาประมาณ 2–4 ชั่วโมงต่อรายการ งานขอบเขตกว้างกว่านี้จะสรุปราคาให้ก่อนเริ่ม</p>
           <div class="picks" id="modPicks"></div>
         </div>
       </section>
@@ -103,7 +103,7 @@
             <span>จำนวนผู้ใช้ (พนักงาน)</span>
             <div class="stepper" data-step="users"><button type="button" data-d="-1" aria-label="ลดผู้ใช้">−</button><span id="usersVal">3</span><button type="button" data-d="1" aria-label="เพิ่มผู้ใช้">+</button></div>
           </div>
-          <label class="check" style="margin-top:.2rem"><input type="checkbox" id="rush"> ต้องการด่วน — เปิดใช้งานภายใน 2 สัปดาห์</label>
+          <label class="check" style="margin-top:.2rem"><input type="checkbox" id="rush"> ต้องการนัดทำงานแบบเร่งด่วน</label>
         </div>
       </section>
 
@@ -132,15 +132,15 @@
       <div class="card__h"><h3>สรุปขอบเขตงาน</h3></div>
       <div class="card__b stack--sm">
         <div class="qsum__row"><span>ธุรกิจ</span><b id="sBiz">คาเฟ่ / ร้านกาแฟ</b></div>
-        <div class="qsum__row"><span>โมดูลที่เลือก</span><b id="sMods">4 / 11</b></div>
+        <div class="qsum__row"><span>งานที่เลือก</span><b id="sMods">0 / 10</b></div>
         <div class="qsum__row"><span>สาขา / ผู้ใช้</span><b id="sScale">1 / 3</b></div>
         <div class="qsum__row"><span>ช่องทาง</span><b id="sChan">เว็บร้าน</b></div>
-        <div class="qsum__row"><span>ระยะเวลาทำ</span><b id="sWeeks">2 สัปดาห์</b></div>
+        <div class="qsum__row"><span>เวลาทำโดยประมาณ</span><b id="sWeeks">เลือกงานก่อน</b></div>
         <div style="padding-top:.6rem">
           <span class="micro muted">งบประมาณประเมิน (ตัวอย่าง)</span>
-          <div class="qsum__price" id="sPrice">฿15,000 – ฿15,000</div>
+          <div class="qsum__price" id="sPrice">เลือกรายการเพื่อดูราคา</div>
         </div>
-        <p class="qsum__note">ตัวเลขนี้เป็นค่าตั้งต้นเพื่อคุยงบ ไม่ใช่ใบเสนอราคา — ทีมงานจะยืนยันราคาจริงหลังคุยรายละเอียดและดูข้อมูลร้านจริง</p>
+        <p class="qsum__note">ราคาประเมินขึ้นกับขอบเขตงานจริง ทีมงานจะยืนยันรายละเอียด เวลา และราคาก่อนเริ่มทุกครั้ง</p>
         <button class="btn btn--pri btn--block" id="makeBrief" type="button" disabled>สร้างใบสรุปงาน</button>
         <a class="btn btn--quiet btn--block" href="../app/">ลองใช้เดโมก่อน</a>
       </div>

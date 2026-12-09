@@ -1,42 +1,30 @@
 /* quote.js — ใบสั่งงาน + ประเมินงบ (เจ้าของ: หัวหน้าแชต) */
 import { BIZ, BIZ_LIST } from '../app/biz-config.js';
+import { PRODUCTS } from '../data/products.js';
 
 /* ---------- ตัวเลขตั้งต้น (ตัวอย่าง — แก้ที่เดียว) ---------- */
 const RATE = {
-  base: 15000,          // เว็บร้าน + หลังบ้านพื้นฐาน
-  modMin: 2500, modMax: 3500,   // ต่อโมดูลเพิ่ม
-  branch: 4500,         // ต่อสาขาเพิ่ม
-  userPack: 1500,       // ต่อผู้ใช้ 5 คน
+  taskBuffer: 300,      // เผื่อปรับรายละเอียดเล็กน้อยต่องาน
+  branch: 300,          // ต่อสาขาเพิ่ม
+  userPack: 200,        // ต่อผู้ใช้ 5 คน
   rush: 0.2             // งานด่วน +20%
 };
 
-const MODS = [
-  { id: 'dashboard', name: 'ภาพรวมร้าน', desc: 'ยอดขายวันนี้ · กำไร · ของใกล้หมด', core: true },
-  { id: 'pos', name: 'ขายหน้าร้าน', desc: 'ขาย ตัดสต็อก ออกใบเสร็จ', core: true },
-  { id: 'stock', name: 'สต็อก & ต้นทุน', desc: 'ต้นทุน กำไรต่อชิ้น', core: true },
-  { id: 'documents', name: 'ใบเสร็จ / ภาษี', desc: 'ใบกำกับภาษีเต็มรูป พิมพ์ได้', core: true },
-  { id: 'queue', name: 'คิว / นัดหมาย', desc: 'ตารางคิว กดช่องว่างเพื่อจอง' },
-  { id: 'jobs', name: 'งาน / ออเดอร์', desc: 'บอร์ด 4 สถานะ' },
-  { id: 'members', name: 'ลูกค้า / สมาชิก', desc: 'ประวัติ คะแนน ระดับสมาชิก' },
-  { id: 'reports', name: 'ยอดขาย & รายงาน', desc: '7/30 วัน ส่งออก CSV' },
-  { id: 'automation', name: 'แจ้งเตือนอัตโนมัติ', desc: 'กฎ LINE 5 ข้อ' },
-  { id: 'settings', name: 'ตั้งร้าน & ทีมงาน', desc: 'สาขา ภาษี สิทธิ์ทีม' },
-  { id: 'integrations', name: 'เชื่อมต่อระบบ', desc: 'LINE, Sheets, PromptPay' }
-];
+const MODS = PRODUCTS.map(p => ({ id: p.id, name: p.name, desc: p.starterScope, price: p.price }));
 const CHANNELS = [
   { id: 'web', name: 'เว็บร้าน', desc: 'บังคับมีอยู่แล้ว', on: true, min: 0, max: 0 },
-  { id: 'line', name: 'LINE OA / แชท', desc: 'ทักแชท สั่งซื้อ แจ้งเตือน', min: 4500, max: 4500 },
-  { id: 'sheet', name: 'Google Sheets', desc: 'ข้อมูลออกเป็นตาราง', min: 3500, max: 3500 },
-  { id: 'app', name: 'แอปมือถือ', desc: 'ติดตั้งบนเครื่องลูกค้า', min: 12000, max: 12000 }
+  { id: 'line', name: 'LINE OA / แชท', desc: 'ตั้งค่าการแจ้งเตือน 1 จุด', min: 300, max: 800 },
+  { id: 'sheet', name: 'Google Sheets', desc: 'ส่งข้อมูล 1 ชุด', min: 300, max: 800 },
+  { id: 'app', name: 'แอปมือถือ', desc: 'ปรับการใช้งานบนมือถือ 1 จุด', min: 500, max: 1200 }
 ];
 
 const $ = s => document.querySelector(s);
 const money = n => '฿' + Math.round(n).toLocaleString('th-TH');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const round1k = n => Math.round(n / 1000) * 1000;
+const round10 = n => Math.ceil(n / 10) * 10;
 
 const state = {
-  biz: 'cafe', mods: new Set(MODS.filter(m => m.core).map(m => m.id)),
+  biz: 'cafe', mods: new Set(),
   branch: 1, users: 3, rush: false,
   chan: new Set(['web']),
   shop: '', name: '', contact: '', note: ''
@@ -53,9 +41,9 @@ function drawBiz() {
 
 function drawMods() {
   $('#modPicks').innerHTML = MODS.map(m => `
-    <label class="pick ${m.core ? 'pick--core' : ''}">
-      <input type="checkbox" value="${m.id}" ${state.mods.has(m.id) ? 'checked' : ''} ${m.core ? 'disabled' : ''}>
-      <span><b>${esc(m.name)}${m.core ? ' · รวมในราคาเริ่มต้น' : ''}</b><span>${esc(m.desc)}</span></span>
+    <label class="pick">
+      <input type="checkbox" value="${m.id}" ${state.mods.has(m.id) ? 'checked' : ''}>
+      <span><b>${esc(m.name)} · เริ่ม ${money(m.price)}</b><span>${esc(m.desc)}</span></span>
     </label>`).join('');
 }
 
@@ -69,9 +57,9 @@ function drawChan() {
 
 /* ---------- คำนวณ ---------- */
 function calc() {
-  const extra = [...state.mods].filter(id => !MODS.find(m => m.id === id)?.core).length;
-  let min = RATE.base + extra * RATE.modMin;
-  let max = RATE.base + extra * RATE.modMax;
+  const selected = MODS.filter(m => state.mods.has(m.id));
+  let min = selected.reduce((sum, m) => sum + m.price, 0);
+  let max = min + selected.length * RATE.taskBuffer;
 
   const extraBranch = Math.max(0, state.branch - 1);
   min += extraBranch * RATE.branch; max += extraBranch * RATE.branch;
@@ -83,11 +71,11 @@ function calc() {
 
   if (state.rush) { min *= 1 + RATE.rush; max *= 1 + RATE.rush; }
 
-  let weeks = 2 + Math.ceil(extra / 3);
-  if (state.chan.has('app')) weeks += 2;
-  if (state.branch > 1) weeks += 1;
+  const channelCount = CHANNELS.filter(c => state.chan.has(c.id) && !c.on).length;
+  const hoursMin = selected.length ? selected.length * 2 : 0;
+  const hoursMax = selected.length ? selected.length * 4 + extraBranch * 2 + extraUsers + channelCount * 2 : 0;
 
-  return { min: round1k(min), max: round1k(max), weeks, extra };
+  return { min: round10(min), max: round10(max), hoursMin, hoursMax, count: selected.length };
 }
 
 function render() {
@@ -98,11 +86,11 @@ function render() {
   $('#sMods').textContent = state.mods.size + ' / ' + MODS.length;
   $('#sScale').textContent = state.branch + ' / ' + state.users;
   $('#sChan').textContent = chanNames.join(', ');
-  $('#sWeeks').textContent = c.weeks + ' สัปดาห์' + (state.rush ? ' (ด่วน)' : '');
-  $('#sPrice').textContent = money(c.min) + ' – ' + money(c.max);
+  $('#sWeeks').textContent = c.count ? `${c.hoursMin}–${c.hoursMax} ชั่วโมง${state.rush ? ' · งานด่วน' : ''}` : 'เลือกงานก่อน';
+  $('#sPrice').textContent = c.count ? money(c.min) + ' – ' + money(c.max) : 'เลือกรายการเพื่อดูราคา';
   $('#branchVal').textContent = state.branch;
   $('#usersVal').textContent = state.users;
-  $('#makeBrief').disabled = !state.shop.trim();
+  $('#makeBrief').disabled = !state.shop.trim() || !c.count;
 }
 
 /* ---------- ใบสรุปงาน ---------- */
@@ -117,7 +105,7 @@ function codeOf() {
 function briefText(code) {
   const c = calc();
   const b = BIZ[state.biz];
-  const modNames = MODS.filter(m => state.mods.has(m.id)).map(m => m.name);
+  const selected = MODS.filter(m => state.mods.has(m.id));
   const chanNames = [...state.chan].map(id => CHANNELS.find(x => x.id === id).name);
   const lines = [
     'ใบสรุปงาน (ตัวอย่าง) — ONESYSTEM',
@@ -128,18 +116,18 @@ function briefText(code) {
     'ชื่อร้าน: ' + (state.shop || '-'),
     'ผู้ติดต่อ: ' + (state.name || '-') + (state.contact ? ' · ' + state.contact : ''),
     '',
-    'โมดูลที่เลือก (' + modNames.length + '):',
-    modNames.map((n, i) => '  ' + (i + 1) + '. ' + n).join('\n'),
+    'งานที่เลือก (' + selected.length + '):',
+    selected.map((m, i) => '  ' + (i + 1) + '. ' + m.name + ' — เริ่ม ' + money(m.price) + ' · ' + m.desc).join('\n'),
     '',
     'ขนาด: ' + state.branch + ' สาขา · ' + state.users + ' ผู้ใช้',
     'ช่องทาง: ' + chanNames.join(', '),
-    'ระยะเวลาประเมิน: ' + c.weeks + ' สัปดาห์' + (state.rush ? ' (งานด่วน)' : ''),
+    'เวลาทำงานโดยประมาณ: ' + c.hoursMin + '–' + c.hoursMax + ' ชั่วโมง' + (state.rush ? ' (งานด่วน)' : ''),
     'งบประมาณประเมิน: ' + money(c.min) + ' – ' + money(c.max),
     '',
     state.note ? 'หมายเหตุ: ' + state.note : '',
     '────────────────────────',
-    'ตัวเลขนี้เป็นการประเมินเพื่อคุยงบ ไม่ใช่ใบเสนอราคา',
-    'ทีมงานจะยืนยันราคาจริงหลังคุยรายละเอียดและดูข้อมูลร้านจริง'
+    'ราคาเริ่มต้นต่อรายการครอบคลุมงานย่อยตามขอบเขตที่แสดง',
+    'ทีมงานจะยืนยันขอบเขต เวลา และราคาจริงก่อนเริ่มงาน'
   ];
   return lines.filter(l => l !== undefined).join('\n').replace(/\n{3,}/g, '\n\n');
 }

@@ -35,7 +35,7 @@ const NAV = (up = '') => `
     <nav class="lpnav__links" aria-label="เมนูหลัก">
       <a href="${up}index.html#products">ระบบทั้งหมด</a>
       <a href="${up}index.html#industries">ตามธุรกิจ</a>
-      <a href="${up}index.html#bundle">แพ็กเกจรวม</a>
+      <a href="${up}index.html#bundle">เริ่มทีละงาน</a>
       <a href="${up}quote/">ใบสั่งงาน</a>
       <a href="${up}app/">ระบบเต็ม</a>
     </nav>
@@ -85,12 +85,35 @@ const ICON = (n, s = 20) =>
   `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS.box}</svg>`;
 
+/* ตราเฉพาะของทั้ง 10 ระบบ — ใช้รูปทรงสองชั้นและสีประจำโมดูลแทนไอคอนสำเร็จรูป */
+const PRODUCT_MARKS = {
+  pos: '<rect x="15" y="12" width="34" height="40" rx="9" fill="#282116" stroke="#F1D6A3" stroke-width="1.8"/><rect x="20" y="17" width="24" height="13" rx="3.5" fill="url(#accent-pos)"/><path d="M24 25h7l3-4h5" fill="none" stroke="#FFF5E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="35" width="7" height="7" rx="2" fill="#F1D6A3"/><rect x="29" y="35" width="7" height="7" rx="2" fill="#806A45"/><rect x="38" y="35" width="6" height="7" rx="2" fill="#806A45"/><path d="M24 47h16" stroke="#F1D6A3" stroke-width="2" stroke-linecap="round"/><circle cx="48" cy="15" r="5" fill="#F1D6A3"/><path d="m46.5 15 1 1 2-2" fill="none" stroke="#211B12" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  queue: '<rect x="13" y="15" width="38" height="36" rx="8" fill="#20232A" stroke="#DCE9F3" stroke-width="1.8"/><path d="M14 24h36" stroke="#9DBFD1" stroke-width="2"/><path d="M22 12v7M42 12v7" stroke="#F3D59B" stroke-width="3" stroke-linecap="round"/><rect x="19" y="30" width="10" height="6" rx="2" fill="#588EA7"/><rect x="33" y="30" width="12" height="6" rx="2" fill="#354F5B"/><rect x="19" y="40" width="8" height="6" rx="2" fill="#354F5B"/><circle cx="42" cy="43" r="8" fill="url(#accent-queue)" stroke="#EAF6FA" stroke-width="1.5"/><path d="M42 38v5l3 2" fill="none" stroke="#FFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  jobs: '<rect x="12" y="13" width="40" height="38" rx="8" fill="#26211C" stroke="#E9D1A4" stroke-width="1.8"/><path d="M12 23h40" stroke="#655943" stroke-width="1.5"/><circle cx="18" cy="18" r="1.3" fill="#F3D59B"/><circle cx="23" cy="18" r="1.3" fill="#B79660"/><rect x="18" y="28" width="10" height="6" rx="2" fill="#E0B86F"/><rect x="18" y="37" width="10" height="8" rx="2" fill="#59472C"/><rect x="32" y="28" width="12" height="9" rx="2" fill="#745F41"/><rect x="32" y="40" width="12" height="6" rx="2" fill="url(#accent-jobs)"/><path d="M46 31h2v14h-2" fill="none" stroke="#E9D1A4" stroke-width="1.6" stroke-linecap="round"/><path d="m45 27 3 3 3-3" fill="none" stroke="#F3D59B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  members: '<rect x="12" y="15" width="40" height="31" rx="7" fill="#27202B" stroke="#E6D6F1" stroke-width="1.8"/><path d="M13 24h38" stroke="#80689C" stroke-width="2"/><circle cx="24" cy="34" r="6" fill="url(#accent-members)"/><path d="M18 43c1-4 3-6 6-6s5 2 6 6" fill="#8C70A9"/><path d="M35 31h10M35 36h8" stroke="#E9DFF0" stroke-width="1.8" stroke-linecap="round"/><circle cx="44" cy="45" r="8" fill="#F0D29A" stroke="#FFF7E9" stroke-width="1.5"/><path d="m44 40 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z" fill="#654C22"/>',
+  stock: '<path d="m32 12 18 9v21l-18 10-18-10V21z" fill="#202923" stroke="#DCE9DC" stroke-width="1.8" stroke-linejoin="round"/><path d="m14 21 18 10 18-10M32 31v21" fill="none" stroke="#DCE9DC" stroke-width="1.8" stroke-linejoin="round"/><path d="m22 17 18 10v8l-8 5-18-10v-8z" fill="url(#accent-stock)" stroke="#F4E7C9" stroke-width="1.5" stroke-linejoin="round"/><path d="m22 17 10-5 18 9-10 6" fill="#E3BD7D" fill-opacity=".32" stroke="#F4E7C9" stroke-width="1.4" stroke-linejoin="round"/><circle cx="45" cy="44" r="5" fill="#F1D49D"/><path d="m43 44 1.5 1.5L47 42.5" fill="none" stroke="#263026" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  documents: '<path d="M19 11h18l9 9v30H19z" fill="#27231D" stroke="#F0DDB8" stroke-width="1.8" stroke-linejoin="round"/><path d="M37 11v10h9" fill="#685539" stroke="#F0DDB8" stroke-width="1.6" stroke-linejoin="round"/><path d="M25 28h14M25 34h14M25 40h8" stroke="#E9DEC9" stroke-width="2" stroke-linecap="round"/><circle cx="42" cy="43" r="8" fill="url(#accent-documents)" stroke="#FFF3D8" stroke-width="1.4"/><path d="m38.5 43 2.2 2.2 4.8-5" fill="none" stroke="#FFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  reports: '<path d="M15 48V16M15 48h36" fill="none" stroke="#E4E7F5" stroke-width="2" stroke-linecap="round"/><rect x="21" y="36" width="7" height="12" rx="2" fill="#6959A4"/><rect x="32" y="29" width="7" height="19" rx="2" fill="#8E80CE"/><rect x="43" y="23" width="7" height="25" rx="2" fill="url(#accent-reports)"/><path d="m21 31 10-7 8 2 11-11" fill="none" stroke="#F4D9A0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 15h6v6" fill="none" stroke="#F4D9A0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="24" r="2.2" fill="#F4D9A0"/>',
+  automation: '<circle cx="17" cy="20" r="5" fill="#5C342B" stroke="#F3D9A1" stroke-width="1.6"/><circle cx="47" cy="18" r="5" fill="#5C342B" stroke="#F3D9A1" stroke-width="1.6"/><circle cx="32" cy="47" r="5" fill="#5C342B" stroke="#F3D9A1" stroke-width="1.6"/><path d="M22 20h7l6-2h7M20 24l9 16M44 23l-9 17" fill="none" stroke="#E7BE74" stroke-width="2" stroke-linecap="round"/><path d="m33 23-6 11h6l-2 8 8-12h-6l3-7z" fill="url(#accent-automation)" stroke="#FFF0CC" stroke-width="1.2" stroke-linejoin="round"/><circle cx="17" cy="20" r="1.5" fill="#FFF4D8"/><circle cx="47" cy="18" r="1.5" fill="#FFF4D8"/>',
+  settings: '<path d="M12 28 16 17h32l4 11" fill="#765C35" stroke="#F1D6A3" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 28h40v5a6 6 0 0 1-10 4 6 6 0 0 1-10 0 6 6 0 0 1-10 0 6 6 0 0 1-10-4z" fill="url(#accent-settings)" stroke="#FFF0D4" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 38v13h30V38M27 51V41h10v10" fill="#29231B" stroke="#F1D6A3" stroke-width="1.8" stroke-linejoin="round"/><path d="m21 20 2 6M31 20v6M41 20l-2 6" stroke="#F9E6C2" stroke-width="1.8" stroke-linecap="round"/><circle cx="47" cy="15" r="5" fill="#F4D69D"/><path d="M47 12v6M44 15h6" stroke="#4A371D" stroke-width="1.4" stroke-linecap="round"/>',
+  integrations: '<path d="M18 23 31 31M46 22 33 31M21 44l10-9M44 43l-10-8" fill="none" stroke="#DCD6F2" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="20" r="7" fill="#302547" stroke="#E8D9FF" stroke-width="1.8"/><circle cx="48" cy="19" r="7" fill="#302547" stroke="#E8D9FF" stroke-width="1.8"/><circle cx="18" cy="47" r="7" fill="#302547" stroke="#E8D9FF" stroke-width="1.8"/><circle cx="47" cy="46" r="7" fill="#302547" stroke="#E8D9FF" stroke-width="1.8"/><circle cx="32" cy="32" r="10" fill="url(#accent-integrations)" stroke="#FFF0D7" stroke-width="1.8"/><path d="M29 28v8M35 28v8M27 32h10M32 36v3" fill="none" stroke="#FFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="20" r="2" fill="#F5D99F"/><circle cx="48" cy="19" r="2" fill="#F5D99F"/><circle cx="18" cy="47" r="2" fill="#F5D99F"/><circle cx="47" cy="46" r="2" fill="#F5D99F"/>'
+};
+const PRODUCT_MARK = (p, size = 56) => `<svg class="product-mark" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="accent-${p.id}" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#F0D49D"/><stop offset="1" stop-color="${p.color}"/></linearGradient>
+    <linearGradient id="panel-${p.id}" x1="8" y1="5" x2="57" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#302A20"/><stop offset="1" stop-color="#11100E"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#panel-${p.id})" stroke="${p.color}" stroke-opacity=".8" stroke-width="1.4"/>
+  <circle cx="49" cy="13" r="11" fill="${p.color}" fill-opacity=".12"/>
+  ${PRODUCT_MARKS[p.id] || PRODUCT_MARKS.pos}
+</svg>`;
+
 /* ---------- หน้าสินค้า ---------- */
 function productPage(p, i) {
   const UP = '../../';   /* จาก /p/<id>/ ต้องถอย 2 ชั้นถึงรากเว็บ */
   return HEAD(
     `${p.name} — ONESYSTEM`,
-    `${p.promise} เริ่มต้น ${money(p.price)} — ลองเดโมได้ทันที ไม่ต้องสมัคร`,
+    `${p.promise} งานเล็กเริ่ม ${money(p.price)} — ลองเดโมได้ทันที ไม่ต้องสมัคร`,
     UP
   ) + NAV(UP) + `
 <main>
@@ -98,17 +121,17 @@ function productPage(p, i) {
     <div class="lp phero__in">
       <div>
         <a class="phero__back" href="${UP}index.html#products">${ICON('arrow', 14)} ระบบทั้งหมด</a>
-        <div class="phero__eyebrow">ระบบที่ ${i + 1} จาก ${PRODUCTS.length}</div>
+        <div class="phero__eyebrow"><span class="phero__mark">${PRODUCT_MARK(p, 64)}</span><span>ระบบที่ ${i + 1} จาก ${PRODUCTS.length}</span></div>
         <h1>${p.name}</h1>
         <p class="phero__p">${p.promise}</p>
         <div class="phero__price">
-          <span>เริ่มต้น</span><b>${money(p.price)}</b><span>ครั้งเดียว · ดูแลรายเดือนเริ่ม ฿590</span>
+          <span>งานย่อยเริ่มต้น · ประมาณ 2–4 ชั่วโมง</span><b>${money(p.price)}</b>
         </div>
         <div class="phero__cta">
           <a class="btn btn--pri btn--lg" href="${UP}demo/${p.demo}/?biz=cafe">ลองเดโมระบบนี้ ${ICON('arrow', 16)}</a>
           <a class="btn btn--ghost btn--lg" href="${UP}quote/?m=${p.id}">ขอใบเสนอราคา</a>
         </div>
-        <p class="phero__note">ไม่ต้องสมัคร ไม่ต้องติดตั้ง — เปิดในเบราว์เซอร์ได้เลย</p>
+        <p class="phero__note">ตัวอย่างขอบเขตงานเริ่มต้น: ${p.starterScope} งานที่ใช้เวลาหรือขอบเขตกว้างกว่านี้ จะสรุปราคาและเวลาก่อนเริ่ม</p>
       </div>
       <div class="pshot float--slow" data-tilt>
         <div class="pshot__bar"><span></span><span></span><span></span><i>${p.short}</i></div>
@@ -224,10 +247,10 @@ function productPage(p, i) {
 
 /* ---------- หน้าร้านค้า ---------- */
 function storefront() {
-  const total = PRODUCTS.reduce((a, p) => a + p.price, 0);
+  const entryPrice = Math.min(...PRODUCTS.map(p => p.price));
   return HEAD(
     'ONESYSTEM — 10 ระบบสำหรับร้านค้าไทย',
-    'ขายหน้าร้าน คิว งาน สมาชิก สต็อก เอกสาร รายงาน แจ้งเตือน ตั้งร้าน และเชื่อมต่อ — ซื้อเฉพาะที่ร้านต้องใช้',
+    'ระบบจัดการร้าน ONESYSTEM เลือกเริ่มจากงานย่อยที่ต้องการ พร้อมทดลองเดโมได้ทันที',
     ''
   ) + NAV('') + `
 <main>
@@ -236,10 +259,9 @@ function storefront() {
       <div>
         <span class="hero__eyebrow">${ICON('check', 13)} 10 ระบบแยกชิ้น สำหรับร้านค้าไทย</span>
         <h1>ซื้อเฉพาะระบบ<br><em>ที่ร้านคุณต้องใช้</em></h1>
-        <p class="hero__p">ไม่ต้องซื้อทั้งระบบแพง ๆ — แต่ละระบบทำงานของมันเองครบ จ่ายครั้งเดียว ใช้ได้ทุกเครื่อง
-          และถ้าอยากได้ครบทั้ง 10 ก็มีราคาชุดให้</p>
+        <p class="hero__p">เริ่มจากงานเล็กที่อยากจัดการให้คล่องขึ้น เลือกทีละระบบ แล้วค่อยต่อยอดเมื่อร้านพร้อม</p>
         <div class="hero__cta">
-          <a class="btn btn--pri btn--lg" href="#products">ดูทั้ง 10 ระบบ ${ICON('arrow', 16)}</a>
+          <a class="btn btn--pri btn--lg" href="#products">เลือกงานที่อยากเริ่ม ${ICON('arrow', 16)}</a>
           <a class="btn btn--ghost btn--lg" href="app/">เปิดระบบเต็ม</a>
         </div>
         <div class="hero__trust">
@@ -257,7 +279,7 @@ function storefront() {
         <span class="badge-float float" style="top:-20px;right:28px">
           <span class="dot-live"></span><span>เดโมพร้อมใช้<small>ไม่ต้องสมัคร ไม่ต้องติดตั้ง</small></span></span>
         <span class="badge-float float float--delay" style="bottom:-20px;left:22px">
-          <span>เริ่มต้น ฿4,900<small>ซื้อเฉพาะระบบที่ต้องใช้</small></span></span>
+          <span>งานเล็กเริ่ม ${money(entryPrice)}<small>เลือกทำทีละเรื่อง</small></span></span>
       </div>
     </div>
   </section>
@@ -266,7 +288,7 @@ function storefront() {
     <div class="statband reveal">
       <div class="statband__i"><b class="count">10</b><span>ระบบที่ซื้อแยกได้</span></div>
       <div class="statband__i"><b class="count">4</b><span>ประเภทธุรกิจที่มีเดโมของตัวเอง</span></div>
-      <div class="statband__i"><b class="count">฿4,900</b><span>ราคาเริ่มต้นต่อระบบ</span></div>
+      <div class="statband__i"><b class="count">${money(entryPrice)}</b><span>ราคาเริ่มต้นต่องานย่อย</span></div>
       <div class="statband__i"><b>ฟรี</b><span>ลองกดได้ทุกปุ่ม ไม่ต้องสมัคร</span></div>
     </div>
   </section>
@@ -274,15 +296,19 @@ function storefront() {
   <section class="lpsec lp" id="products">
     <div class="lphead reveal">
       <span class="eyebrow">สินค้าทั้งหมด</span>
-      <h2>10 ระบบที่แยกกันได้ ซื้อแยกหรือเอาไปทั้งชุด</h2>
-      <p>กดเข้าไปดูได้ทุกอัน — แต่ละอันมีเดโมของตัวเองที่เปิดเฉพาะระบบนั้น</p>
+      <h2>เลือกเริ่มจากงานเล็กของร้านคุณ</h2>
+      <p>การ์ดแต่ละใบมีภาพหน้าจอจริงและตัวอย่างขอบเขตงาน ราคาเริ่มต้นเป็นงานเล็กประมาณ 2–4 ชั่วโมง</p>
     </div>
     <div class="pgrid">
       ${PRODUCTS.map((p, i) => `
         <a class="pcard lift sheen reveal" href="p/${p.id}/" style="--pc:${p.color}; --d:${i * 60}ms">
-          <span class="pcard__i">${ICON(p.icon, 22)}</span>
-          <span class="pcard__n"><b>${p.name}</b><small>${p.pain}</small></span>
-          <span class="pcard__f"><span>เริ่มต้น <b>${money(p.price)}</b></span>${ICON('arrow', 15)}</span>
+          <span class="pcard__media">
+            <img src="assets/img/p-${p.id}.jpg" width="1280" height="800" loading="lazy" alt="">
+            <span class="pcard__i">${PRODUCT_MARK(p)}</span>
+            <span class="pcard__caption">ภาพหน้าจอจากเดโม</span>
+          </span>
+          <span class="pcard__n"><b>${p.name}</b><small>${p.pain}</small><span class="pcard__scope">${p.starterScope}</span></span>
+          <span class="pcard__f"><span><small>งานย่อยเริ่มต้น</small><b>${money(p.price)}</b></span>${ICON('arrow', 15)}</span>
         </a>`).join('')}
     </div>
   </section>
@@ -307,12 +333,13 @@ function storefront() {
   <section class="lpsec lp" id="bundle" style="padding-top:0">
     <div class="pband pband--bundle">
       <div>
-        <h2>${BUNDLE.name} — ${money(BUNDLE.price)}</h2>
-        <p>ซื้อแยกทั้ง 10 รวม ${money(total)} · ${BUNDLE.note} · ได้ระบบเต็มพร้อมเมนูครบเหมือนในเดโม</p>
+        <span class="eyebrow">${BUNDLE.name}</span>
+        <h2>เริ่มจากงานเดียวที่ร้านอยากให้คล่องขึ้น</h2>
+        <p>${BUNDLE.note} ราคาเริ่มต้นแต่ละระบบครอบคลุมขอบเขตงานเล็กประมาณ 2–4 ชั่วโมง งานใหญ่ หลายสาขา หรือเชื่อมระบบเพิ่มเติม จะสรุปขอบเขต ราคา และเวลาก่อนเริ่ม</p>
       </div>
       <div class="row" style="gap:.6rem;flex-wrap:wrap">
         <a class="btn btn--pri btn--lg" href="app/">เปิดระบบเต็ม</a>
-        <a class="btn btn--ghost btn--lg" href="quote/" style="color:#D7E2F2;border-color:rgba(255,255,255,.25)">ขอใบเสนอราคาชุด</a>
+        <a class="btn btn--ghost btn--lg" href="quote/" style="color:#D7E2F2;border-color:rgba(255,255,255,.25)">เลือกงานให้ประเมิน</a>
       </div>
     </div>
   </section>
