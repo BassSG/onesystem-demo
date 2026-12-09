@@ -20,6 +20,8 @@ const HEAD = (title, desc, up = '') => `<!doctype html>
 <link rel="stylesheet" href="${up}assets/common.css">
 <link rel="stylesheet" href="${up}assets/landing.css">
 <link rel="stylesheet" href="${up}assets/motion.css">
+<link rel="stylesheet" href="${up}assets/theme.css">
+<script src="${up}assets/theme.js"></script>
 <script defer src="${up}assets/motion.js"></script>
 </head>
 <body>`;
@@ -37,6 +39,7 @@ const NAV = (up = '') => `
       <a href="${up}quote/">ใบสั่งงาน</a>
       <a href="${up}app/">ระบบเต็ม</a>
     </nav>
+    <os-theme></os-theme>
     <a class="btn btn--pri btn--sm" href="${up}quote/">ขอใบเสนอราคา</a>
   </div>
 </header>`;

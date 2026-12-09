@@ -42,6 +42,7 @@ const NAV = `
       <a href="${UP}index.html#bundle">แพ็กเกจรวม</a>
       <a href="${UP}quote/">ใบสั่งงาน</a>
     </nav>
+    <os-theme></os-theme>
     <a class="btn btn--pri btn--sm" href="${UP}quote/">ขอใบเสนอราคา</a>
   </div>
 </header>`;
@@ -57,6 +58,8 @@ const page = ind => `<!doctype html>
 <link rel="stylesheet" href="${UP}assets/common.css">
 <link rel="stylesheet" href="${UP}assets/landing.css">
 <link rel="stylesheet" href="${UP}assets/motion.css">
+<link rel="stylesheet" href="${UP}assets/theme.css">
+<script src="${UP}assets/theme.js"></script>
 <script defer src="${UP}assets/motion.js"></script>
 </head>
 <body>

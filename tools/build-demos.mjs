@@ -18,6 +18,8 @@ const page = id => `<!doctype html>
 <link rel="stylesheet" href="../../assets/common.css">
 <link rel="stylesheet" href="../../app/views.css">
 <link rel="stylesheet" href="../../app/micro.css">
+<link rel="stylesheet" href="../../assets/theme.css">
+<script src="../../assets/theme.js"></script>
 </head>
 <body class="micro" data-module="${id}">
 <main class="screen" id="screen"></main>

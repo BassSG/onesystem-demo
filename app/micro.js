@@ -56,6 +56,7 @@ function bar(biz, m) {
         ${BIZ_LIST.map(x => `<option value="${x.id}" ${x.id === biz.id ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}
       </select>
     </label>
+    <os-theme></os-theme>
     <button class="btn btn--sm" id="btnReset">${icon('reset')} รีเซ็ต</button>
     <a class="btn btn--sm btn--ghost" href="../../app/?biz=${biz.id}#/${MODULE}">เปิดระบบเต็ม ${icon('arrowRight')}</a>
   </header>`;

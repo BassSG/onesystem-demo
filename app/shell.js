@@ -88,6 +88,7 @@ function chrome(biz) {
           <option value="staff" ${state.role === 'staff' ? 'selected' : ''}>พนักงาน</option>
         </select>
       </label>
+      <os-theme></os-theme>
       <button class="btn btn--sm" id="btnReset" title="คืนข้อมูลตัวอย่างเริ่มต้น">${icon('reset')} รีเซ็ต</button>
     </header>
     <main class="screen" id="screen" tabindex="-1"></main>

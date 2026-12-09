@@ -1,0 +1,43 @@
+/* Ink and champagne · dark palette for screens only; printed documents keep the light palette. No theme-transition animation. */
+.theme-select{font:inherit;font-size:.8rem;min-height:36px;max-width:100%;padding:.2rem .45rem;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--surface);cursor:pointer}
+os-theme{display:inline-flex;flex:none;align-items:center}
+.lpnav__in{gap:clamp(.5rem,1.5vw,1.4rem)}
+@media(max-width:880px){.lpnav__in{height:auto;min-height:64px;flex-wrap:wrap;padding-block:.35rem}.lpnav__brand{margin-right:auto}.lpnav__links{order:3;margin-left:0;flex-basis:100%;flex-wrap:wrap}}
+@media(max-width:600px){.theme-select{min-height:44px}}
+@media print{os-theme{display:none!important}}
+@media screen{
+:root[data-theme="dark"]{color-scheme:dark;background:#171611}
+[data-theme="dark"] body{--studio-ink:#12110e;--studio-gold:#e8c990;--studio-rule:#484032;--studio-focus:#edcc91;--ink:#fbf1df;--ink2:#f2e6d2;--ink-2:#e9dac0;--body:#ded2bd;--muted:#c1b39d;--faint:#a89b86;--canvas:#171611;--surface:#24211a;--surface-2:#302b21;--line:#524739;--line-2:#40382d;--accent:#e5c68e;--accent-ink:#f3d7a3;--accent-soft:#413323;--ok:#a9ddac;--ok-soft:#24392a;--warn:#f4d08b;--warn-soft:#43341e;--bad:#ffb7a9;--bad-soft:#472a26;--info:#b6d4ff;--info-soft:#26364a;background:var(--canvas);color:var(--body)}
+[data-theme="dark"] :is(.screen,.card__h){background:none}
+[data-theme="dark"] :is(.topbar,.micro .mbar,.lpnav,.badge-float){background:var(--surface);border-color:var(--line)}
+[data-theme="dark"] :is(.hero,.pband,.band){background:#16140f}
+[data-theme="dark"] .phero{background:var(--surface-2)}
+[data-theme="dark"] :is(.hero,.phero).mesh::before{background:radial-gradient(ellipse at 65% 10%,#4d3a26,transparent 64%);filter:none}
+[data-theme="dark"] :is(.hero h1 em,.hero__p,.hero__trust){color:var(--accent-ink)}
+[data-theme="dark"] .lpnav__mark{background:var(--accent);color:#231a10}
+[data-theme="dark"] .phero__eyebrow svg{vertical-align:middle}
+[data-theme="dark"] .btn:not(.btn--pri,.btn--ghost,.btn--ink,.btn--danger):hover{background:var(--surface-2);border-color:#9d835b}
+[data-theme="dark"] :is(.btn--pri,.btn--ink,.side button[aria-current="true"],.phone__ava){background:#e5c68e;border-color:#e5c68e;color:#231a10;box-shadow:none}
+[data-theme="dark"] :is(.btn--pri,.btn--ink):hover{background:#f2dbaf;border-color:#f2dbaf;color:#231a10}
+[data-theme="dark"] .btn--danger{background:var(--bad-soft);border-color:#81514a;color:var(--bad)}
+[data-theme="dark"] .toast{color:#231a10;background:#f2dbaf}
+[data-theme="dark"] .theme-select{border-color:#77664c}
+[data-theme="dark"] :is(.phero__eyebrow,.indcard__go){color:var(--accent-ink)}
+[data-theme="dark"] :is(.lfoot,.pshot__bar,.shot__bar){background:var(--surface-2);border-color:var(--line)}
+[data-theme="dark"] :is(.pshot__bar i,.shot__url){background:var(--surface);color:var(--muted);border-color:var(--line)}
+[data-theme="dark"] :is(.pcard__i,.indcard__i,.extcard__i,.paincard__r,.tile__glyph){background:var(--accent-soft);color:var(--accent-ink)}
+[data-theme="dark"] :is(.kpi2--accent,.kpi--accent){background:var(--accent-soft);border-color:#786344}
+[data-theme="dark"] .kpi2--accent .kpi2__icon{background:var(--surface);color:var(--accent-ink)}
+[data-theme="dark"] .micro :is(.mbar__tag,.tour,.tour__s b){background:var(--accent-soft);border-color:var(--line);color:var(--accent-ink)}
+[data-theme="dark"] .micro .tour__x{color:var(--ink)}
+[data-theme="dark"] .micro .tour__k{color:#231a10}
+[data-theme="dark"] :is(.phone__body,.stepper button,.bubble,.tile,.pay span){background:var(--surface-2)}
+[data-theme="dark"] .pay input:checked+span{background:var(--accent-soft)}
+[data-theme="dark"] :is(.phone__bar,.phone__foot){background:var(--surface)}
+[data-theme="dark"] .phone__bar small{color:var(--muted)}
+[data-theme="dark"] :is(.tl__cell,.tl__block,.rulecard.is-on,.integcard.is-on){border-color:var(--line)}
+[data-theme="dark"] :is(.tl__cell:hover,.tab.is-active,.chip.active){border-color:var(--accent)}
+[data-theme="dark"] .meter--soft{background:var(--line-2)}
+[data-theme="dark"] .sw[aria-pressed="true"]::after{background:#231a10}
+[data-theme="dark"] :focus-visible{outline-color:var(--studio-focus)}
+}
