@@ -56,11 +56,13 @@ const page = ind => `<!doctype html>
 <meta name="theme-color" content="#0B1220">
 <link rel="stylesheet" href="${UP}assets/common.css">
 <link rel="stylesheet" href="${UP}assets/landing.css">
+<link rel="stylesheet" href="${UP}assets/motion.css">
+<script defer src="${UP}assets/motion.js"></script>
 </head>
 <body>
 ${NAV}
 <main>
-  <section class="phero" style="--pc:${ind.color}">
+  <section class="phero mesh grain" style="--pc:${ind.color}">
     <div class="lp phero__in">
       <div>
         <a class="phero__back" href="${UP}index.html#industries">${ICON('arrow', 14)} ทุกธุรกิจ</a>
@@ -73,7 +75,7 @@ ${NAV}
         </div>
         <p class="phero__note">ข้อมูลตัวอย่างถูกตั้งค่าสำหรับธุรกิจนี้แล้ว — เปลี่ยนธุรกิจได้ตลอดในแถบด้านบน</p>
       </div>
-      <div class="pshot">
+      <div class="pshot float--slow" data-tilt>
         <div class="pshot__bar"><span></span><span></span><span></span><i>${ind.name}</i></div>
         <img src="${UP}assets/img/app-dashboard.jpg" width="1280" height="800" alt="ภาพรวมระบบในโหมด${ind.name}">
       </div>
@@ -86,7 +88,7 @@ ${NAV}
       <h2>ร้านแบบนี้เจอเรื่องนี้ทุกวัน</h2>
     </div>
     <div class="paingrid">
-      ${ind.pains.map((t, i) => `<div class="paincard" style="--pc:${ind.color}">
+      ${ind.pains.map((t, i) => `<div class="paincard lift reveal" style="--pc:${ind.color}; --d:${i * 90}ms">
         <span class="paincard__r">ปัญหา ${i + 1}</span><p>${t}</p></div>`).join('')}
     </div>
   </section>
@@ -98,10 +100,10 @@ ${NAV}
       <p>กด “ลองเดโม” เพื่อเปิดระบบนั้นในโหมดร้านคุณเลย</p>
     </div>
     <div class="pgrid pgrid--4">
-      ${ind.picks.map(([pid, why]) => {
+      ${ind.picks.map(([pid, why], pi) => {
         const p = PRODUCTS.find(x => x.id === pid);
         if (!p) return '';
-        return `<div class="pcard" style="--pc:${p.color}">
+        return `<div class="pcard lift sheen reveal" style="--pc:${p.color}; --d:${pi * 70}ms">
           <span class="pcard__i">${ICON(p.icon, 22)}</span>
           <span class="pcard__n"><b>${p.name}</b><small>${why}</small></span>
           <span class="pcard__f">

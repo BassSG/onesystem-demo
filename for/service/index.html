@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#0B1220">
 <link rel="stylesheet" href="../../assets/common.css">
 <link rel="stylesheet" href="../../assets/landing.css">
+<link rel="stylesheet" href="../../assets/motion.css">
+<script defer src="../../assets/motion.js"></script>
 </head>
 <body>
 
@@ -25,7 +27,7 @@
   </div>
 </header>
 <main>
-  <section class="phero" style="--pc:#7C3AED">
+  <section class="phero mesh grain" style="--pc:#7C3AED">
     <div class="lp phero__in">
       <div>
         <a class="phero__back" href="../../index.html#industries"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -41,7 +43,7 @@
         </div>
         <p class="phero__note">ข้อมูลตัวอย่างถูกตั้งค่าสำหรับธุรกิจนี้แล้ว — เปลี่ยนธุรกิจได้ตลอดในแถบด้านบน</p>
       </div>
-      <div class="pshot">
+      <div class="pshot float--slow" data-tilt>
         <div class="pshot__bar"><span></span><span></span><span></span><i>ซาลอน / ร้านบริการ</i></div>
         <img src="../../assets/img/app-dashboard.jpg" width="1280" height="800" alt="ภาพรวมระบบในโหมดซาลอน / ร้านบริการ">
       </div>
@@ -54,9 +56,9 @@
       <h2>ร้านแบบนี้เจอเรื่องนี้ทุกวัน</h2>
     </div>
     <div class="paingrid">
-      <div class="paincard" style="--pc:#7C3AED">
-        <span class="paincard__r">ปัญหา 1</span><p>รับจองทาง LINE แล้วหาแชทไม่เจอ นัดตกหล่น</p></div><div class="paincard" style="--pc:#7C3AED">
-        <span class="paincard__r">ปัญหา 2</span><p>ช่างหนึ่งคนรับหลายคิวพร้อมกัน ลูกค้ารอ</p></div><div class="paincard" style="--pc:#7C3AED">
+      <div class="paincard lift reveal" style="--pc:#7C3AED; --d:0ms">
+        <span class="paincard__r">ปัญหา 1</span><p>รับจองทาง LINE แล้วหาแชทไม่เจอ นัดตกหล่น</p></div><div class="paincard lift reveal" style="--pc:#7C3AED; --d:90ms">
+        <span class="paincard__r">ปัญหา 2</span><p>ช่างหนึ่งคนรับหลายคิวพร้อมกัน ลูกค้ารอ</p></div><div class="paincard lift reveal" style="--pc:#7C3AED; --d:180ms">
         <span class="paincard__r">ปัญหา 3</span><p>ลูกค้าประจำไม่เคยได้สิทธิ์ เลยไปร้านใหม่ที่ให้</p></div>
     </div>
   </section>
@@ -68,7 +70,7 @@
       <p>กด “ลองเดโม” เพื่อเปิดระบบนั้นในโหมดร้านคุณเลย</p>
     </div>
     <div class="pgrid pgrid--4">
-      <div class="pcard" style="--pc:#0E6E8C">
+      <div class="pcard lift sheen reveal" style="--pc:#0E6E8C; --d:0ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
           <span class="pcard__n"><b>จองคิว / นัดหมาย</b><small>คิวรายช่าง 30 นาที กดช่องว่างเพื่อจอง</small></span>
@@ -77,7 +79,7 @@
             <a class="btn btn--sm btn--ghost" href="../../p/queue/">รายละเอียด <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></a>
           </span>
-        </div><div class="pcard" style="--pc:#7C3AED">
+        </div><div class="pcard lift sheen reveal" style="--pc:#7C3AED; --d:70ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.4 6-5.4s6 2.1 6 5.4"/><path d="M16 5.5a3 3 0 0 1 0 5.6M17.5 20c0-2.4-.8-4.2-2-5.2"/></svg></span>
           <span class="pcard__n"><b>ลูกค้า (สมาชิก)</b><small>รู้ว่าใครมาบ่อยและใช้จ่ายเท่าไร</small></span>
@@ -86,7 +88,7 @@
             <a class="btn btn--sm btn--ghost" href="../../p/members/">รายละเอียด <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></a>
           </span>
-        </div><div class="pcard" style="--pc:#B42318">
+        </div><div class="pcard lift sheen reveal" style="--pc:#B42318; --d:140ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 1 1 12 0c0 4 1.6 5.4 2 5.8H4c.4-.4 2-1.8 2-5.8Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></span>
           <span class="pcard__n"><b>แจ้งเตือนอัตโนมัติ</b><small>เตือนนัดและขอบคุณหลังใช้บริการ</small></span>
@@ -95,7 +97,7 @@
             <a class="btn btn--sm btn--ghost" href="../../p/automation/">รายละเอียด <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></a>
           </span>
-        </div><div class="pcard" style="--pc:#0B6B53">
+        </div><div class="pcard lift sheen reveal" style="--pc:#0B6B53; --d:210ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10L20 7H6"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg></span>
           <span class="pcard__n"><b>ขายสินค้าและบริการ</b><small>ปิดบิลพร้อมตัดสต็อกน้ำยา</small></span>

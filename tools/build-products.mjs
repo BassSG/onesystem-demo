@@ -19,6 +19,8 @@ const HEAD = (title, desc, up = '') => `<!doctype html>
 <meta name="theme-color" content="#0B1220">
 <link rel="stylesheet" href="${up}assets/common.css">
 <link rel="stylesheet" href="${up}assets/landing.css">
+<link rel="stylesheet" href="${up}assets/motion.css">
+<script defer src="${up}assets/motion.js"></script>
 </head>
 <body>`;
 
@@ -89,7 +91,7 @@ function productPage(p, i) {
     UP
   ) + NAV(UP) + `
 <main>
-  <section class="phero" style="--pc:${p.color}">
+  <section class="phero mesh grain" style="--pc:${p.color}">
     <div class="lp phero__in">
       <div>
         <a class="phero__back" href="${UP}index.html#products">${ICON('arrow', 14)} ระบบทั้งหมด</a>
@@ -105,7 +107,7 @@ function productPage(p, i) {
         </div>
         <p class="phero__note">ไม่ต้องสมัคร ไม่ต้องติดตั้ง — เปิดในเบราว์เซอร์ได้เลย</p>
       </div>
-      <div class="pshot">
+      <div class="pshot float--slow" data-tilt>
         <div class="pshot__bar"><span></span><span></span><span></span><i>${p.short}</i></div>
         <img src="${UP}assets/img/p-${p.id}.jpg" width="1280" height="800" loading="eager"
           alt="หน้าจอระบบ${p.name}ของ ONESYSTEM">
@@ -114,7 +116,7 @@ function productPage(p, i) {
   </section>
 
   <section class="lpsec lp">
-    <div class="pgrid2">
+    <div class="pgrid2 reveal">
       <div class="ppain card">
         <div class="card__b">
           <span class="eyebrow">ปัญหาที่ระบบนี้แก้</span>
@@ -137,8 +139,8 @@ function productPage(p, i) {
       <p>ระบบนี้ถูกออกแบบจากปัญหาของคนในร้านจริง ไม่ใช่จากฟีเจอร์</p>
     </div>
     <div class="paingrid">
-      ${p.pains.map(([role, text]) => `
-        <div class="paincard">
+      ${p.pains.map(([role, text], pi) => `
+        <div class="paincard lift reveal" style="--d:${pi * 90}ms">
           <span class="paincard__r">${role}</span>
           <p>${text}</p>
         </div>`).join('')}
@@ -146,7 +148,7 @@ function productPage(p, i) {
   </section>
 
   <section class="lpsec lp" style="padding-top:0">
-    <div class="outgrid">
+    <div class="outgrid reveal">
       ${p.outcomes.map(([n, label]) => `
         <div class="out">
           <b>${n}</b>
@@ -165,7 +167,7 @@ function productPage(p, i) {
       <h2>เริ่มจากระบบเดียว แล้วค่อยขยาย</h2>
       <p>ลูกค้าส่วนใหญ่เริ่มจากระบบที่เจ็บที่สุด แล้วค่อยเพิ่มเมื่อพร้อม</p>
     </div>
-    <div class="extgrid">
+    <div class="extgrid reveal">
       ${p.extendsTo.map(([id, why]) => {
         const x = PRODUCTS.find(y => y.id === id);
         if (!x) return '';
@@ -180,7 +182,7 @@ function productPage(p, i) {
 
   <section class="lpsec lp" style="padding-top:0">
     <div class="lphead"><span class="eyebrow">คำถามที่ลูกค้าถามบ่อย</span><h2>ก่อนตัดสินใจ</h2></div>
-    <div class="faq2">
+    <div class="faq2 reveal">
       ${p.faq.map(([q, a]) => `
         <details class="faqrow">
           <summary>${q}</summary>
@@ -226,7 +228,7 @@ function storefront() {
     ''
   ) + NAV('') + `
 <main>
-  <section class="hero">
+  <section class="hero mesh grain">
     <div class="lp hero__in">
       <div>
         <span class="hero__eyebrow">${ICON('check', 13)} 10 ระบบแยกชิ้น สำหรับร้านค้าไทย</span>
@@ -243,23 +245,38 @@ function storefront() {
           <span>${ICON('check', 13)} เริ่มต้น ${money(Math.min(...PRODUCTS.map(p => p.price)))}</span>
         </div>
       </div>
-      <div class="shot">
-        <div class="shot__bar"><span class="shot__dot"></span><span class="shot__dot"></span><span class="shot__dot"></span>
-          <span class="shot__url">onesystem / ภาพรวมร้าน</span></div>
-        <img class="shot__img" src="assets/img/app-dashboard.jpg" width="1280" height="800" alt="ภาพรวมระบบ ONESYSTEM">
+      <div class="hero__media">
+        <div class="shot float--slow" data-tilt>
+          <div class="shot__bar"><span class="shot__dot"></span><span class="shot__dot"></span><span class="shot__dot"></span>
+            <span class="shot__url">onesystem / ภาพรวมร้าน</span></div>
+          <img class="shot__img" src="assets/img/app-dashboard.jpg" width="1280" height="800" alt="ภาพรวมระบบ ONESYSTEM">
+        </div>
+        <span class="badge-float float" style="top:-20px;right:28px">
+          <span class="dot-live"></span><span>เดโมพร้อมใช้<small>ไม่ต้องสมัคร ไม่ต้องติดตั้ง</small></span></span>
+        <span class="badge-float float float--delay" style="bottom:-20px;left:22px">
+          <span>เริ่มต้น ฿4,900<small>ซื้อเฉพาะระบบที่ต้องใช้</small></span></span>
       </div>
     </div>
   </section>
 
+  <section class="lp" style="margin-top:-1.6rem; position:relative; z-index:3">
+    <div class="statband reveal">
+      <div class="statband__i"><b class="count">10</b><span>ระบบที่ซื้อแยกได้</span></div>
+      <div class="statband__i"><b class="count">4</b><span>ประเภทธุรกิจที่มีเดโมของตัวเอง</span></div>
+      <div class="statband__i"><b class="count">฿4,900</b><span>ราคาเริ่มต้นต่อระบบ</span></div>
+      <div class="statband__i"><b>ฟรี</b><span>ลองกดได้ทุกปุ่ม ไม่ต้องสมัคร</span></div>
+    </div>
+  </section>
+
   <section class="lpsec lp" id="products">
-    <div class="lphead">
+    <div class="lphead reveal">
       <span class="eyebrow">สินค้าทั้งหมด</span>
       <h2>10 ระบบที่แยกกันได้ ซื้อแยกหรือเอาไปทั้งชุด</h2>
       <p>กดเข้าไปดูได้ทุกอัน — แต่ละอันมีเดโมของตัวเองที่เปิดเฉพาะระบบนั้น</p>
     </div>
     <div class="pgrid">
       ${PRODUCTS.map((p, i) => `
-        <a class="pcard" href="p/${p.id}/" style="--pc:${p.color}">
+        <a class="pcard lift sheen reveal" href="p/${p.id}/" style="--pc:${p.color}; --d:${i * 60}ms">
           <span class="pcard__i">${ICON(p.icon, 22)}</span>
           <span class="pcard__n"><b>${p.name}</b><small>${p.pain}</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>${money(p.price)}</b></span>${ICON('arrow', 15)}</span>
@@ -275,7 +292,7 @@ function storefront() {
     </div>
     <div class="indgrid">
       ${INDUSTRIES.map(x => `
-        <a class="indcard" href="for/${x.id}/" style="--pc:${x.color}">
+        <a class="indcard lift sheen reveal" href="for/${x.id}/" style="--pc:${x.color}">
           <span class="indcard__i">${ICON(x.icon, 20)}</span>
           <b>${x.name}</b>
           <small>${x.headline}</small>

@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#0B1220">
 <link rel="stylesheet" href="../../assets/common.css">
 <link rel="stylesheet" href="../../assets/landing.css">
+<link rel="stylesheet" href="../../assets/motion.css">
+<script defer src="../../assets/motion.js"></script>
 </head>
 <body>
 <header class="lpnav">
@@ -27,7 +29,7 @@
   </div>
 </header>
 <main>
-  <section class="phero" style="--pc:#0369A1">
+  <section class="phero mesh grain" style="--pc:#0369A1">
     <div class="lp phero__in">
       <div>
         <a class="phero__back" href="../../index.html#products"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -45,7 +47,7 @@
         </div>
         <p class="phero__note">ไม่ต้องสมัคร ไม่ต้องติดตั้ง — เปิดในเบราว์เซอร์ได้เลย</p>
       </div>
-      <div class="pshot">
+      <div class="pshot float--slow" data-tilt>
         <div class="pshot__bar"><span></span><span></span><span></span><i>ระบบรายงาน</i></div>
         <img src="../../assets/img/p-reports.jpg" width="1280" height="800" loading="eager"
           alt="หน้าจอระบบยอดขายและรายงานของ ONESYSTEM">
@@ -54,7 +56,7 @@
   </section>
 
   <section class="lpsec lp">
-    <div class="pgrid2">
+    <div class="pgrid2 reveal">
       <div class="ppain card">
         <div class="card__b">
           <span class="eyebrow">ปัญหาที่ระบบนี้แก้</span>
@@ -82,15 +84,15 @@
     </div>
     <div class="paingrid">
       
-        <div class="paincard">
+        <div class="paincard lift reveal" style="--d:0ms">
           <span class="paincard__r">เจ้าของร้าน</span>
           <p>รู้ว่ายอดตกก็ตอนสิ้นเดือน แก้ไม่ทันแล้ว</p>
         </div>
-        <div class="paincard">
+        <div class="paincard lift reveal" style="--d:90ms">
           <span class="paincard__r">พนักงาน</span>
           <p>ไม่รู้ว่าอะไรขายดี ช่วงไหนคนเยอะ</p>
         </div>
-        <div class="paincard">
+        <div class="paincard lift reveal" style="--d:180ms">
           <span class="paincard__r">นักการตลาด</span>
           <p>ไม่มีข้อมูลพอจะตัดสินใจว่าจะโปรโมทอะไร</p>
         </div>
@@ -98,7 +100,7 @@
   </section>
 
   <section class="lpsec lp" style="padding-top:0">
-    <div class="outgrid">
+    <div class="outgrid reveal">
       
         <div class="out">
           <b>วันนี้</b>
@@ -125,7 +127,7 @@
       <h2>เริ่มจากระบบเดียว แล้วค่อยขยาย</h2>
       <p>ลูกค้าส่วนใหญ่เริ่มจากระบบที่เจ็บที่สุด แล้วค่อยเพิ่มเมื่อพร้อม</p>
     </div>
-    <div class="extgrid">
+    <div class="extgrid reveal">
       <a class="extcard" href="../../p/pos/" style="--pc:#0B6B53">
           <span class="extcard__i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10L20 7H6"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg></span>
@@ -150,7 +152,7 @@
 
   <section class="lpsec lp" style="padding-top:0">
     <div class="lphead"><span class="eyebrow">คำถามที่ลูกค้าถามบ่อย</span><h2>ก่อนตัดสินใจ</h2></div>
-    <div class="faq2">
+    <div class="faq2 reveal">
       
         <details class="faqrow">
           <summary>ดูย้อนหลังได้ไกลแค่ไหน</summary>

@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#0B1220">
 <link rel="stylesheet" href="assets/common.css">
 <link rel="stylesheet" href="assets/landing.css">
+<link rel="stylesheet" href="assets/motion.css">
+<script defer src="assets/motion.js"></script>
 </head>
 <body>
 <header class="lpnav">
@@ -27,7 +29,7 @@
   </div>
 </header>
 <main>
-  <section class="hero">
+  <section class="hero mesh grain">
     <div class="lp hero__in">
       <div>
         <span class="hero__eyebrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -49,86 +51,101 @@
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg> เริ่มต้น ฿4,900</span>
         </div>
       </div>
-      <div class="shot">
-        <div class="shot__bar"><span class="shot__dot"></span><span class="shot__dot"></span><span class="shot__dot"></span>
-          <span class="shot__url">onesystem / ภาพรวมร้าน</span></div>
-        <img class="shot__img" src="assets/img/app-dashboard.jpg" width="1280" height="800" alt="ภาพรวมระบบ ONESYSTEM">
+      <div class="hero__media">
+        <div class="shot float--slow" data-tilt>
+          <div class="shot__bar"><span class="shot__dot"></span><span class="shot__dot"></span><span class="shot__dot"></span>
+            <span class="shot__url">onesystem / ภาพรวมร้าน</span></div>
+          <img class="shot__img" src="assets/img/app-dashboard.jpg" width="1280" height="800" alt="ภาพรวมระบบ ONESYSTEM">
+        </div>
+        <span class="badge-float float" style="top:-20px;right:28px">
+          <span class="dot-live"></span><span>เดโมพร้อมใช้<small>ไม่ต้องสมัคร ไม่ต้องติดตั้ง</small></span></span>
+        <span class="badge-float float float--delay" style="bottom:-20px;left:22px">
+          <span>เริ่มต้น ฿4,900<small>ซื้อเฉพาะระบบที่ต้องใช้</small></span></span>
       </div>
     </div>
   </section>
 
+  <section class="lp" style="margin-top:-1.6rem; position:relative; z-index:3">
+    <div class="statband reveal">
+      <div class="statband__i"><b class="count">10</b><span>ระบบที่ซื้อแยกได้</span></div>
+      <div class="statband__i"><b class="count">4</b><span>ประเภทธุรกิจที่มีเดโมของตัวเอง</span></div>
+      <div class="statband__i"><b class="count">฿4,900</b><span>ราคาเริ่มต้นต่อระบบ</span></div>
+      <div class="statband__i"><b>ฟรี</b><span>ลองกดได้ทุกปุ่ม ไม่ต้องสมัคร</span></div>
+    </div>
+  </section>
+
   <section class="lpsec lp" id="products">
-    <div class="lphead">
+    <div class="lphead reveal">
       <span class="eyebrow">สินค้าทั้งหมด</span>
       <h2>10 ระบบที่แยกกันได้ ซื้อแยกหรือเอาไปทั้งชุด</h2>
       <p>กดเข้าไปดูได้ทุกอัน — แต่ละอันมีเดโมของตัวเองที่เปิดเฉพาะระบบนั้น</p>
     </div>
     <div class="pgrid">
       
-        <a class="pcard" href="p/pos/" style="--pc:#0B6B53">
+        <a class="pcard lift sheen reveal" href="p/pos/" style="--pc:#0B6B53; --d:0ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10L20 7H6"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg></span>
           <span class="pcard__n"><b>ขายสินค้าและบริการ</b><small>คิดเงินมือทีละบิล ลืมตัดสต็อก ยอดก็ไม่ตรง</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>฿9,900</b></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="pcard" href="p/queue/" style="--pc:#0E6E8C">
+        <a class="pcard lift sheen reveal" href="p/queue/" style="--pc:#0E6E8C; --d:60ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
           <span class="pcard__n"><b>จองคิว / นัดหมาย</b><small>คิวซ้อน ลูกค้ารอเก้อ โทรตามกันทั้งวัน</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>฿7,900</b></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="pcard" href="p/jobs/" style="--pc:#1D4ED8">
+        <a class="pcard lift sheen reveal" href="p/jobs/" style="--pc:#1D4ED8; --d:120ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="5" height="16" rx="1.6"/><rect x="10" y="4" width="5" height="10" rx="1.6"/><rect x="16.5" y="4" width="4" height="13" rx="1.6"/></svg></span>
           <span class="pcard__n"><b>รับงาน / สั่งงาน</b><small>รับงานมาแล้วไม่รู้ว่าค้างอยู่ไหน ใครทำอยู่</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>฿7,900</b></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="pcard" href="p/members/" style="--pc:#7C3AED">
+        <a class="pcard lift sheen reveal" href="p/members/" style="--pc:#7C3AED; --d:180ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.4 6-5.4s6 2.1 6 5.4"/><path d="M16 5.5a3 3 0 0 1 0 5.6M17.5 20c0-2.4-.8-4.2-2-5.2"/></svg></span>
           <span class="pcard__n"><b>ลูกค้า (สมาชิก)</b><small>ไม่รู้ว่าใครคือลูกค้าประจำ ใครเลิกมาแล้ว</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>฿6,900</b></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="pcard" href="p/stock/" style="--pc:#B45309">
+        <a class="pcard lift sheen reveal" href="p/stock/" style="--pc:#B45309; --d:240ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span>
           <span class="pcard__n"><b>สต็อกสินค้าและต้นทุน</b><small>ของหมดก็เพิ่งรู้ตอนลูกค้าสั่ง กำไรจริงก็ไม่เคยรู้</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>฿8,900</b></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="pcard" href="p/documents/" style="--pc:#0F766E">
+        <a class="pcard lift sheen reveal" href="p/documents/" style="--pc:#0F766E; --d:300ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg></span>
           <span class="pcard__n"><b>ใบเสร็จ / ใบกำกับภาษี</b><small>ออกเอกสารช้า VAT ก็คำนวณพลาด</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>฿9,900</b></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="pcard" href="p/reports/" style="--pc:#0369A1">
+        <a class="pcard lift sheen reveal" href="p/reports/" style="--pc:#0369A1; --d:360ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/></svg></span>
           <span class="pcard__n"><b>ยอดขายและรายงาน</b><small>ไม่รู้ว่าขายดีอะไร ต้องรอสรุปสิ้นเดือน</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>฿6,900</b></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="pcard" href="p/automation/" style="--pc:#B42318">
+        <a class="pcard lift sheen reveal" href="p/automation/" style="--pc:#B42318; --d:420ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 1 1 12 0c0 4 1.6 5.4 2 5.8H4c.4-.4 2-1.8 2-5.8Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></span>
           <span class="pcard__n"><b>แจ้งเตือนอัตโนมัติ</b><small>ลูกค้าลืมนัด ร้านต้องโทรตามเองทุกครั้ง</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>฿5,900</b></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="pcard" href="p/settings/" style="--pc:#475569">
+        <a class="pcard lift sheen reveal" href="p/settings/" style="--pc:#475569; --d:480ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg></span>
           <span class="pcard__n"><b>ตั้งร้านและทีมงาน</b><small>ข้อมูลร้านกระจัดกระจาย สิทธิ์ทีมงานก็ไม่ชัด</small></span>
           <span class="pcard__f"><span>เริ่มต้น <b>฿4,900</b></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="pcard" href="p/integrations/" style="--pc:#7C3AED">
+        <a class="pcard lift sheen reveal" href="p/integrations/" style="--pc:#7C3AED; --d:540ms">
           <span class="pcard__i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v6M15 3v6"/><path d="M6 9h12v3a6 6 0 0 1-12 0V9Z"/><path d="M12 18v3"/></svg></span>
           <span class="pcard__n"><b>เชื่อมต่อ Google Sheets</b><small>ต้องคีย์ยอดขายลง Excel ซ้ำทุกวัน</small></span>
@@ -146,7 +163,7 @@
     </div>
     <div class="indgrid">
       
-        <a class="indcard" href="for/cafe/" style="--pc:#0B6B53">
+        <a class="indcard lift sheen reveal" href="for/cafe/" style="--pc:#0B6B53">
           <span class="indcard__i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span>
           <b>คาเฟ่ / ร้านกาแฟ</b>
@@ -154,7 +171,7 @@
           <span class="indcard__go">ดูระบบที่ร้านแบบนี้ใช้ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="indcard" href="for/clinic/" style="--pc:#0E6E8C">
+        <a class="indcard lift sheen reveal" href="for/clinic/" style="--pc:#0E6E8C">
           <span class="indcard__i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span>
           <b>คลินิก / สปา</b>
@@ -162,7 +179,7 @@
           <span class="indcard__go">ดูระบบที่ร้านแบบนี้ใช้ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="indcard" href="for/auto/" style="--pc:#1D4ED8">
+        <a class="indcard lift sheen reveal" href="for/auto/" style="--pc:#1D4ED8">
           <span class="indcard__i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span>
           <b>ร้านอะไหล่ / อู่ซ่อม</b>
@@ -170,7 +187,7 @@
           <span class="indcard__go">ดูระบบที่ร้านแบบนี้ใช้ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></span>
         </a>
-        <a class="indcard" href="for/service/" style="--pc:#7C3AED">
+        <a class="indcard lift sheen reveal" href="for/service/" style="--pc:#7C3AED">
           <span class="indcard__i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span>
           <b>ซาลอน / ร้านบริการ</b>

@@ -1,0 +1,114 @@
+/* motion.css — จังหวะการเคลื่อนไหวและพื้นผิวระดับพรีเมียม (ใช้ร่วมทุกหน้า)
+   ทางที่เลือก: CSS transition/animation ล้วน + IntersectionObserver ตัวเดียว ไม่มีไลบรารี */
+
+/* ---------- เปิดตัวเมื่อเลื่อนถึง ---------- */
+.reveal{
+  opacity:0; transform:translateY(16px);
+  transition:opacity .7s var(--ease), transform .7s var(--ease);
+  transition-delay:var(--d, 0ms);
+  will-change:opacity, transform;
+}
+.reveal.in{opacity:1; transform:none}
+
+/* ---------- พื้นผิว: เกรน + ตาข่าย + แสงเรือง ---------- */
+.grain::after{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.35; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+}
+.mesh{position:relative; overflow:hidden}
+.mesh::before{
+  content:""; position:absolute; inset:-40% -20% auto -20%; height:150%; pointer-events:none;
+  background:
+    radial-gradient(38% 42% at 22% 18%, rgba(126,224,190,.30), transparent 70%),
+    radial-gradient(34% 40% at 78% 8%, rgba(79,140,255,.26), transparent 70%),
+    radial-gradient(30% 36% at 62% 82%, rgba(255,196,120,.16), transparent 70%);
+  filter:blur(8px);
+  animation:meshDrift 22s var(--ease) infinite alternate;
+}
+@keyframes meshDrift{
+  from{transform:translate3d(-1.5%,-1%,0) scale(1)}
+  to{transform:translate3d(1.5%,1.5%,0) scale(1.06)}
+}
+
+/* ---------- แก้วฝ้า ---------- */
+.glass{
+  background:rgba(255,255,255,.72);
+  backdrop-filter:saturate(180%) blur(16px);
+  border:1px solid rgba(255,255,255,.55);
+}
+
+/* ---------- การ์ดเรืองแสงตอนชี้ ---------- */
+.lift{
+  transition:transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s var(--ease);
+}
+.lift:hover{
+  transform:translateY(-4px);
+  box-shadow:0 24px 48px -28px rgba(11,18,32,.45), 0 2px 8px rgba(11,18,32,.06);
+}
+
+/* ---------- แสงกวาดบนการ์ด ---------- */
+.sheen{position:relative; overflow:hidden}
+.sheen::after{
+  content:""; position:absolute; top:-60%; left:-70%; width:45%; height:220%;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  transform:rotate(18deg); opacity:0; pointer-events:none;
+  transition:opacity .2s var(--ease);
+}
+.sheen:hover::after{opacity:1; animation:sheenSweep .9s var(--ease)}
+@keyframes sheenSweep{
+  from{left:-70%} to{left:120%}
+}
+
+/* ---------- ของลอย ---------- */
+.float{animation:floatY 6s ease-in-out infinite}
+.float--slow{animation-duration:9s}
+.float--delay{animation-delay:-2.5s}
+@keyframes floatY{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-9px)}
+}
+
+/* ---------- ป้ายเล็กที่ลอยบนภาพ ---------- */
+.badge-float{
+  position:absolute; display:inline-flex; align-items:center; gap:.4rem;
+  background:rgba(255,255,255,.94); border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 14px 34px -18px rgba(11,18,32,.5);
+  border-radius:12px; padding:.45rem .65rem; font-size:.78rem; font-weight:620; color:var(--ink);
+  backdrop-filter:blur(8px);
+}
+.badge-float small{display:block; font-weight:500; color:var(--muted); font-size:.68rem}
+.badge-float .dot-live{
+  width:7px; height:7px; border-radius:50%; background:var(--ok); flex:none;
+  box-shadow:0 0 0 3px rgba(15,123,95,.18); animation:pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 0 3px rgba(15,123,95,.18)}
+  50%{box-shadow:0 0 0 7px rgba(15,123,95,.05)}
+}
+
+/* ---------- ตัวเลขวิ่ง ---------- */
+.count{font-variant-numeric:tabular-nums}
+
+/* ---------- แถบสถิติ ---------- */
+.statband{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1rem;
+  padding:1.2rem 1.4rem; border-radius:18px; background:var(--surface);
+  border:1px solid var(--line); box-shadow:var(--sh-1);
+}
+.statband__i b{display:block; font-size:1.9rem; font-weight:700; color:var(--ink); line-height:1.1}
+.statband__i span{font-size:.82rem; color:var(--muted)}
+
+/* ---------- เงาใต้หัวเว็บตอนเลื่อน ---------- */
+.lpnav.is-scrolled{box-shadow:0 10px 30px -22px rgba(11,18,32,.55); border-bottom-color:transparent}
+
+/* ---------- เคารพคนที่ปิดอนิเมชัน ---------- */
+@media (prefers-reduced-motion: reduce){
+  .reveal{opacity:1 !important; transform:none !important; transition:none !important}
+  .mesh::before, .float, .badge-float .dot-live{animation:none !important}
+  .sheen::after{display:none}
+  .lift:hover{transform:none}
+}
+@media (max-width:720px){
+  .statband{grid-template-columns:1fr 1fr; gap:.8rem}
+  .statband__i b{font-size:1.5rem}
+}
