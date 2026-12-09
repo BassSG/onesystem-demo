@@ -98,10 +98,6 @@ body.showcursor{cursor:default}
   display:block;height:100%;width:0;
   background:linear-gradient(90deg,rgba(228,192,138,.35),var(--gold));
 }
-.hud--foot .url{
-  position:absolute;right:64px;bottom:34px;
-  font-size:19px;color:var(--muted);letter-spacing:0;
-}
 
 /* ---------- สไลด์ ---------- */
 #deck{position:absolute;inset:0;z-index:10}
@@ -554,7 +550,6 @@ body.is-idle{}
 
     <footer class="hud hud--foot">
       <div class="bar"><i id="barFill"></i></div>
-      <div class="url">basssg.github.io/onesystem-demo</div>
     </footer>
 
     <div id="hint">Space หยุด/เล่น · ← → เลื่อน · F เต็มจอ · R เริ่มใหม่</div>
@@ -927,12 +922,13 @@ body.is-idle{}
 
 </script>
 <script>
-/* audio.js — ชั้นเสียงของสไลด์ TV
-   - พรมเสียง ambient สังเคราะห์ในเบราว์เซอร์ (ไม่มีไฟล์เพลง ไม่มีลิขสิทธิ์)
-   - เสียงเปลี่ยนฉากแบบเบามาก (รู้สึกได้มากกว่าได้ยิน)
-   - ปุ่ม M ปิด/เปิดเสียง, จำค่าไว้
-   - เบราว์เซอร์ไม่ให้เล่นเสียงเองจนกว่าจะมีคนแตะ → มีป้ายบอกและปลดล็อกที่การกดครั้งแรก
-   ตั้งใจให้ระดับเสียงต่ำมาก: เป้าคือ ≈ −22 dBFS ตอนเล่นปกติ */
+/* audio.js — ชั้นเสียงของสไลด์ TV (รุ่น 2: พรมคอร์ด + รีเวิร์บ ไม่ใช่เสียงต่ำนิ่ง)
+   - คอร์ด 4 ชุด เปลี่ยนทุก 9 วินาที (A add9 → F#m7 → D add9 → Esus4) เป็นรอบละ 36 วินาที
+     ไม่มีเมโลดี้ ไม่มีจังหวะกลอง → วนซ้ำทั้งวันแล้วไม่ล้า
+   - แต่ละโน้ตมี attack ยาว 3.4 วินาที + release 4.6 วินาที + รีเวิร์บ 2.8 วินาที
+     ทำให้เสียงค่อย ๆ บานขึ้นแล้วจาง ไม่มีจุดตัด
+   - เสียงเปลี่ยนฉาก: ทุ้มสั้นเบา ๆ (0.048) ใต้พรมเสียง
+   - สังเคราะห์สดในเบราว์เซอร์ ไม่มีไฟล์เพลง ไม่มีลิขสิทธิ์ */
 
 (function () {
   'use strict';
@@ -942,174 +938,204 @@ body.is-idle{}
   const forcedOff = params.get('sound') === '0';
   const forcedOn = params.get('sound') === '1';
 
+  const CHORDS = [
+    [110.00, 220.00, 246.94, 329.63],   // A add9
+    [ 92.50, 185.00, 277.18, 369.99],   // F#m7
+    [ 73.42, 146.83, 220.00, 293.66],   // D add9
+    [ 82.41, 164.81, 246.94, 329.63]    // Esus4
+  ];
+  const CHORD_SEC = 9;
+  const REG_GAIN = [0.50, 0.85, 0.68, 0.38];
+
   const A = {
-    ctx: null,
-    master: null,
-    tickFn: null,
-    unlocked: false,
-    muted: forcedOff || (!forcedOn && localStorage.getItem(LS_KEY) === '0'),
+    ctx: null, master: null, padBus: null,
+    scheduleUntil: null, tickFn: null, timer: null,
+    unlocked: false, muted: forcedOff || (!forcedOn && localStorage.getItem(LS_KEY) === '0'),
     failed: false,
   };
 
-  /* ---------- สร้างกราฟเสียง (ใช้ร่วมกันทั้งเล่นจริงและวัดผล) ---------- */
-  function makeNoise(ctx, seconds) {
-    const n = Math.floor(ctx.sampleRate * seconds);
+  /* ---------- รีเวิร์บ: อิมพัลส์จากเสียงซ่าที่หรี่ลงตามเวลา (นุ่ม ไม่แหลม) ---------- */
+  function makeImpulse(ctx, sec, decay) {
+    const n = Math.floor(ctx.sampleRate * sec);
     const buf = ctx.createBuffer(2, n, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const d = buf.getChannelData(ch);
-      let last = 0;
+      let lp = 0;
       for (let i = 0; i < n; i++) {
-        const white = Math.random() * 2 - 1;
-        last = (last + 0.02 * white) / 1.02;   // สีออกชมพู อ่อนหู
-        d[i] = last * 3.2;
+        const x = Math.random() * 2 - 1;
+        lp = lp * 0.74 + x * 0.26;
+        d[i] = lp * Math.pow(1 - i / n, decay);
       }
     }
     return buf;
   }
 
-  function buildGraph(ctx, out) {
+  /* ---------- หนึ่งเสียงของคอร์ด ---------- */
+  function voice(ctx, bus, t, f, dur, amp) {
+    const g = ctx.createGain();
+    g.gain.value = 0.0001;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1600;
+    lp.Q.value = 0.5;
+
+    const o1 = ctx.createOscillator();
+    o1.type = 'sine';
+    o1.frequency.value = f;
+    o1.detune.value = -4;
+
+    const o2 = ctx.createOscillator();
+    o2.type = 'triangle';
+    o2.frequency.value = f;
+    o2.detune.value = 7;
+    const g2 = ctx.createGain();
+    g2.gain.value = 0.30;
+
+    o1.connect(lp);
+    o2.connect(g2);
+    g2.connect(lp);
+    lp.connect(g);
+    g.connect(bus);
+
+    const ATK = 3.4, REL = 4.6;
+    const hold = Math.max(ATK, dur - REL);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(amp, t + ATK);
+    g.gain.setValueAtTime(amp, t + hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.4);
+
+    o1.start(t); o2.start(t);
+    o1.stop(t + dur + 0.5); o2.stop(t + dur + 0.5);
+  }
+
+  /* ---------- ประกายบาง ๆ ด้านบน ให้ไม่แบน ---------- */
+  function shimmer(ctx, bus, t, f, dur) {
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f * 2;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.020, t + 4);
+    g.gain.setValueAtTime(0.020, t + dur - 3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.3);
+    const trem = ctx.createOscillator();
+    trem.frequency.value = 0.09;
+    const tg = ctx.createGain();
+    tg.gain.value = 0.0080;
+    trem.connect(tg);
+    tg.connect(g.gain);
+    trem.start(t); trem.stop(t + dur + 0.4);
+    o.connect(g);
+    g.connect(bus);
+    o.start(t); o.stop(t + dur + 0.4);
+  }
+
+  /* ---------- ตัวจัดคิวคอร์ด (ใช้ร่วมทั้งเล่นจริงและเรนเดอร์ออฟไลน์) ---------- */
+  function build(ctx, out) {
     const master = ctx.createGain();
     master.gain.value = 0;
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -26;
-    comp.knee.value = 26;
-    comp.ratio.value = 3;
-    comp.attack.value = 0.06;
-    comp.release.value = 0.7;
+    comp.threshold.value = -28;
+    comp.knee.value = 30;
+    comp.ratio.value = 2.6;
+    comp.attack.value = 0.08;
+    comp.release.value = 0.8;
     master.connect(comp);
     comp.connect(out);
 
-    /* พรมเสียง: 4 เสียงต่ำ detune เล็กน้อย + ตัวกรองที่ขยับช้า ๆ */
     const padBus = ctx.createGain();
     padBus.gain.value = 1;
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 640;
-    lp.Q.value = 0.6;
-    padBus.connect(lp);
-    lp.connect(master);
 
-    const VOICES = [
-      { f: 110.00, type: 'sine',     g: 0.045, d: -5 },
-      { f: 164.81, type: 'triangle', g: 0.026, d: +6 },
-      { f: 220.00, type: 'sine',     g: 0.020, d: -3 },
-      { f: 329.63, type: 'sine',     g: 0.009, d: +8 },
-    ];
-    const lfos = [];
-    VOICES.forEach((v, i) => {
-      const o = ctx.createOscillator();
-      o.type = v.type;
-      o.frequency.value = v.f;
-      o.detune.value = v.d;
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.frequency.value = 4200;
+    tone.Q.value = 0.3;
 
-      const g = ctx.createGain();
-      g.gain.value = v.g;
+    const dry = ctx.createGain();
+    dry.gain.value = 0.52;
+    const conv = ctx.createConvolver();
+    conv.buffer = makeImpulse(ctx, 2.8, 2.4);
+    const wet = ctx.createGain();
+    wet.gain.value = 0.58;
 
-      // แต่ละเสียงหายใจคนละจังหวะ (0.03–0.07 Hz = คาบ 14–33 วินาที)
-      const lfo = ctx.createOscillator();
-      lfo.type = 'sine';
-      lfo.frequency.value = 0.030 + i * 0.011;
-      const lfoGain = ctx.createGain();
-      lfoGain.gain.value = v.g * 0.42;
-      lfo.connect(lfoGain);
-      lfoGain.connect(g.gain);
-      lfo.start();
-      lfos.push(lfo);
+    padBus.connect(tone);
+    tone.connect(dry); dry.connect(master);
+    tone.connect(conv); conv.connect(wet); wet.connect(master);
 
-      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      if (pan) {
-        pan.pan.value = (i % 2 ? 1 : -1) * (0.18 + i * 0.06);
-        o.connect(g); g.connect(pan); pan.connect(padBus);
-      } else {
-        o.connect(g); g.connect(padBus);
+    let idx = 0;
+    let nextTime = 0;
+    function scheduleUntil(endT) {
+      let guard = 0;
+      while (nextTime < endT && guard++ < 500) {
+        const notes = CHORDS[idx % CHORDS.length];
+        for (let i = 0; i < notes.length; i++) {
+          voice(ctx, padBus, nextTime, notes[i], CHORD_SEC, 0.130 * REG_GAIN[i]);
+        }
+        shimmer(ctx, padBus, nextTime, notes[notes.length - 1], CHORD_SEC);
+        idx++;
+        nextTime += CHORD_SEC;
       }
-      o.start();
-    });
+    }
 
-    // ตัวกรองหายใจช้า ๆ ให้เสียงไม่นิ่งแบน
-    const fLfo = ctx.createOscillator();
-    fLfo.type = 'sine';
-    fLfo.frequency.value = 0.021;
-    const fAmt = ctx.createGain();
-    fAmt.gain.value = 190;
-    fLfo.connect(fAmt);
-    fAmt.connect(lp.frequency);
-    fLfo.start();
-    lfos.push(fLfo);
-
-    /* อากาศ: เสียงซ่าเบา ๆ ให้ความกว้าง */
-    const air = ctx.createBufferSource();
-    air.buffer = makeNoise(ctx, 4);
-    air.loop = true;
-    const airLp = ctx.createBiquadFilter();
-    airLp.type = 'lowpass';
-    airLp.frequency.value = 820;
-    const airG = ctx.createGain();
-    airG.gain.value = 0.030;
-    air.connect(airLp);
-    airLp.connect(airG);
-    airG.connect(master);
-
-    /* เสียงเปลี่ยนฉาก: ทุ้มสั้น ๆ + ลมไล่ */
     function tick() {
       const t = ctx.currentTime;
       const o = ctx.createOscillator();
       o.type = 'sine';
-      o.frequency.setValueAtTime(150, t);
-      o.frequency.exponentialRampToValueAtTime(74, t + 0.30);
+      o.frequency.setValueAtTime(132, t);
+      o.frequency.exponentialRampToValueAtTime(78, t + 0.26);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.085, t + 0.035);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      g.gain.linearRampToValueAtTime(0.105, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
       o.connect(g);
       g.connect(master);
-      o.start(t);
-      o.stop(t + 0.6);
-
-      const n = ctx.createBufferSource();
-      n.buffer = makeNoise(ctx, 0.7);
-      const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.Q.value = 0.9;
-      bp.frequency.setValueAtTime(1900, t);
-      bp.frequency.exponentialRampToValueAtTime(620, t + 0.5);
-      const ng = ctx.createGain();
-      ng.gain.setValueAtTime(0.0001, t);
-      ng.gain.linearRampToValueAtTime(0.030, t + 0.07);
-      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
-      n.connect(bp);
-      bp.connect(ng);
-      ng.connect(master);
-      n.start(t);
+      o.start(t); o.stop(t + 0.46);
     }
 
-    return { master, tick, lfos, air };
+    return { master, padBus, scheduleUntil, tick };
   }
 
-  /* ---------- วัดผลแบบออฟไลน์ (ใช้ตรวจว่ามีเสียงจริงและไม่ดังเกิน) ---------- */
+  /* ---------- วัดผลแบบออฟไลน์ ---------- */
   async function renderOffline(seconds) {
-    const sec = seconds || 4;
+    const sec = seconds || 20;
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) return { err: 'no OfflineAudioContext' };
     const ctx = new OAC(2, Math.floor(48000 * sec), 48000);
-    const g = buildGraph(ctx, ctx.destination);
+    const g = build(ctx, ctx.destination);
     g.master.gain.value = 0.8;
-    g.air.start(0);
+    g.scheduleUntil(sec - 1.5);
     g.tick();
     const buf = await ctx.startRendering();
     let peak = 0, sum = 0, n = 0;
+    const frames = [];
+    const block = Math.floor(buf.sampleRate / 2);
     for (let ch = 0; ch < buf.numberOfChannels; ch++) {
       const d = buf.getChannelData(ch);
       for (let i = 0; i < d.length; i++) {
-        const v = Math.abs(d[i]);
-        if (v > peak) peak = v;
-        sum += d[i] * d[i];
-        n++;
+        if (ch === 0) {
+          const v = Math.abs(d[i]);
+          if (v > peak) peak = v;
+          sum += d[i] * d[i]; n++;
+          if (i % block === 0) {
+            let s = 0;
+            for (let k = i; k < Math.min(i + block, d.length); k++) s += d[k] * d[k];
+            frames.push(Math.round(Math.sqrt(s / block) * 10000) / 10000);
+          }
+        }
       }
     }
     const rms = Math.sqrt(sum / n);
     const db = (x) => (x <= 0 ? -Infinity : Math.round(20 * Math.log10(x) * 10) / 10);
-    return { seconds: sec, peak: Math.round(peak * 1000) / 1000, peakDb: db(peak), rms: Math.round(rms * 10000) / 10000, rmsDb: db(rms) };
+    const half = Math.floor(frames.length / 2);
+    const spread = (a) => (a.length ? Math.round((Math.max(...a) - Math.min(...a)) * 10000) / 10000 : 0);
+    return {
+      seconds: sec,
+      peak: Math.round(peak * 1000) / 1000, peakDb: db(peak),
+      rms: Math.round(rms * 10000) / 10000, rmsDb: db(rms),
+      rmsFirstHalf: spread(frames.slice(0, half)),
+      rmsSecondHalf: spread(frames.slice(half)),
+      blocks: frames.length
+    };
   }
 
   /* ---------- เริ่มเล่นจริง ---------- */
@@ -1119,9 +1145,15 @@ body.is-idle{}
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) { A.failed = true; return null; }
       A.ctx = new C();
-      const g = buildGraph(A.ctx, A.ctx.destination);
+      const g = build(A.ctx, A.ctx.destination);
       A.master = g.master;
+      A.padBus = g.padBus;
       A.tickFn = g.tick;
+      g.scheduleUntil(A.ctx.currentTime + 16);
+      A.timer = setInterval(() => {
+        if (!A.ctx || A.ctx.state !== 'running') return;
+        try { g.scheduleUntil(A.ctx.currentTime + 16); } catch (e) { /* ไม่ให้เสียงพังสไลด์ */ }
+      }, 3000);
       return A.ctx;
     } catch (e) {
       A.failed = true;
@@ -1139,54 +1171,51 @@ body.is-idle{}
   }
 
   async function unlock() {
-    if (A.unlocked || A.muted) return;
+    if (A.unlocked || A.muted || A.failed) return;
     const ctx = ensureCtx();
     if (!ctx) return;
     try {
       if (ctx.state === 'suspended') await ctx.resume();
       if (ctx.state !== 'running') return;
       A.unlocked = true;
-      fade(0.8, 2.4);
+      fade(0.8, 3.5);
       hideHint();
     } catch (e) { /* ปลดล็อกไม่ได้ — เงียบต่อไป */ }
   }
 
-  /* ---------- ป้ายบอกให้กด ---------- */
+  /* ---------- ป้ายบนจอ ---------- */
   let hintEl = null;
-  function showHint() {
-    if (A.muted || A.unlocked || A.failed || forcedOff) return;
-    if (hintEl) return;
-    hintEl = document.createElement('div');
-    hintEl.id = 'soundHint';
-    hintEl.textContent = 'กดอะไรก็ได้เพื่อเปิดเสียง';
-    hintEl.style.cssText = [
-      'position:absolute', 'right:64px', 'bottom:104px',
-      'z-index:80', 'padding:12px 24px', 'border-radius:999px',
-      'background:rgba(18,15,10,.86)', 'border:1px solid rgba(232,201,144,.35)',
-      'color:#F5DFB8', 'font:600 22px/1.5 NotoThai,"Noto Sans Thai",system-ui,sans-serif',
-      'letter-spacing:0', 'pointer-events:none', 'transition:opacity .5s', 'opacity:1'
-    ].join(';');
-    document.getElementById('stage').appendChild(hintEl);
+  const PILL = [
+    'position:absolute', 'right:64px', 'bottom:104px', 'z-index:80',
+    'padding:12px 24px', 'border-radius:999px',
+    'background:rgba(18,15,10,.86)', 'border:1px solid rgba(232,201,144,.35)',
+    'color:#F5DFB8', 'font:600 22px/1.5 NotoThai,"Noto Sans Thai",system-ui,sans-serif',
+    'letter-spacing:0', 'pointer-events:none', 'transition:opacity .45s', 'opacity:1'
+  ].join(';');
+
+  function pill(text) {
+    const el = document.createElement('div');
+    el.textContent = text;
+    el.style.cssText = PILL;
+    document.getElementById('stage').appendChild(el);
+    return el;
   }
+
+  function showHint() {
+    if (A.muted || A.unlocked || A.failed || forcedOff || hintEl) return;
+    hintEl = pill('กดอะไรก็ได้เพื่อเปิดเสียง');
+  }
+
   function hideHint() {
     if (!hintEl) return;
-    hintEl.style.opacity = '0';
     const el = hintEl;
     hintEl = null;
+    el.style.opacity = '0';
     setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 600);
   }
 
   function toast(text) {
-    const el = document.createElement('div');
-    el.textContent = text;
-    el.style.cssText = [
-      'position:absolute', 'right:64px', 'bottom:104px',
-      'z-index:85', 'padding:12px 24px', 'border-radius:999px',
-      'background:rgba(18,15,10,.92)', 'border:1px solid rgba(232,201,144,.35)',
-      'color:#F5DFB8', 'font:600 22px/1.5 NotoThai,"Noto Sans Thai",system-ui,sans-serif',
-      'letter-spacing:0', 'pointer-events:none', 'transition:opacity .45s', 'opacity:1'
-    ].join(';');
-    document.getElementById('stage').appendChild(el);
+    const el = pill(text);
     setTimeout(() => { el.style.opacity = '0'; }, 1300);
     setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1900);
   }
@@ -1208,7 +1237,7 @@ body.is-idle{}
     A.muted = v;
     localStorage.setItem(LS_KEY, v ? '0' : '1');
     if (v) {
-      fade(0, 0.45);
+      fade(0, 0.6);
       showHint();
       toast('ปิดเสียง');
     } else {
@@ -1226,7 +1255,7 @@ body.is-idle{}
   });
 
   ['pointerdown', 'touchstart', 'keydown'].forEach((ev) =>
-    window.addEventListener(ev, unlock, { passive: true, once: false })
+    window.addEventListener(ev, unlock, { passive: true })
   );
 
   document.addEventListener('visibilitychange', () => {
@@ -1239,17 +1268,22 @@ body.is-idle{}
   function boot() {
     watchScenes();
     if (A.muted) return;
-    if (forcedOn) {
-      // โหมดบังคับ (เปิด Chrome ด้วย --autoplay-policy=no-user-gesture-required)
-      unlock();
-    }
+    if (forcedOn) unlock();
     if (!A.unlocked) showHint();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.TVAudio = { renderOffline, setMuted, state: () => ({ unlocked: A.unlocked, muted: A.muted, failed: A.failed, ctxState: A.ctx ? A.ctx.state : null }) };
+  window.TVAudio = {
+    renderOffline,
+    setMuted,
+    state: () => ({
+      unlocked: A.unlocked, muted: A.muted, failed: A.failed,
+      ctxState: A.ctx ? A.ctx.state : null,
+      chordsPerCycle: CHORDS.length, cycleSeconds: CHORD_SEC * CHORDS.length
+    })
+  };
 })();
 
 </script>
