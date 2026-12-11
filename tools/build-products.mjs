@@ -9,7 +9,9 @@ import { INDUSTRIES } from '../data/industries.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const money = n => '฿' + n.toLocaleString('th-TH');
 
-const HEAD = (title, desc, up = '') => `<!doctype html>
+const FAVICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1220'/%3E%3Cpath d='M7 11.5 16 7l9 4.5v9L16 25l-9-4.5v-9Z' fill='none' stroke='%23F0D49D' stroke-width='2'/%3E%3Cpath d='M7 11.5 16 16l9-4.5M16 16v9' fill='none' stroke='%23F0D49D' stroke-width='2'/%3E%3C/svg%3E">`;
+
+const HEAD = (title, desc, up = '', extraHead = '') => `<!doctype html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
@@ -21,13 +23,13 @@ const HEAD = (title, desc, up = '') => `<!doctype html>
 <link rel="stylesheet" href="${up}assets/landing.css">
 <link rel="stylesheet" href="${up}assets/motion.css">
 <link rel="stylesheet" href="${up}assets/theme.css">
-<script src="${up}assets/theme.js"></script>
+${extraHead}${extraHead ? '\n' : ''}<script src="${up}assets/theme.js"></script>
 <script defer src="${up}assets/motion.js"></script>
 </head>
 <body>`;
 
-const NAV = (up = '') => `
-<header class="lpnav">
+const NAV = (up = '', withContact = false) => `
+<header class="lpnav${withContact ? ' lpnav--home' : ''}">
   <div class="lp lpnav__in">
     <a class="lpnav__brand" href="${up}index.html">
       <span class="lpnav__mark">${ICON('box', 16)}</span> ONESYSTEM
@@ -38,7 +40,7 @@ const NAV = (up = '') => `
       <a href="${up}index.html#bundle">เริ่มทีละงาน</a>
       <a href="${up}quote/">ใบสั่งงาน</a>
       <a href="${up}app/">ระบบเต็ม</a>
-    </nav>
+    </nav>${withContact ? LINE_CONTACT : ''}
     <os-theme></os-theme>
     <a class="btn btn--pri btn--sm" href="${up}quote/">ขอใบเสนอราคา</a>
   </div>
@@ -79,11 +81,51 @@ const ICONS = {
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>',
   plug: '<path d="M9 3v6M15 3v6"/><path d="M6 9h12v3a6 6 0 0 1-12 0V9Z"/><path d="M12 18v3"/>',
   arrow: '<path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/>',
-  check: '<path d="m5 12.5 4.5 4.5L19 6.5"/>'
+  check: '<path d="m5 12.5 4.5 4.5L19 6.5"/>',
+  phone: '<path d="M6.8 3.5h3.1l1.2 4.2-2.1 1.4a13.4 13.4 0 0 0 5.9 5.9l1.4-2.1 4.2 1.2v3.1a2.3 2.3 0 0 1-2.6 2.3C10.4 18.8 5.2 13.6 4.5 6.1a2.3 2.3 0 0 1 2.3-2.6Z"/>',
+  expand: '<path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>'
 };
 const ICON = (n, s = 20) =>
   `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS.box}</svg>`;
+
+/* LINE OA + เบอร์โทรของร้าน ใช้เฉพาะหน้าแรก (ไม่กระทบ NAV ของหน้าสินค้าเดิม) */
+const LINE_PHONE_DISPLAY = '085-566-6744';
+const LINE_PHONE_HREF = 'tel:0855666744';
+
+const LINE_CONTACT = `
+    <div class="lpnav__contact" aria-label="ช่องทางติดต่อร้าน">
+      <button class="lpcontact lpcontact--line" type="button" data-line-open aria-haspopup="dialog" aria-controls="line-oa-modal" aria-expanded="false" aria-label="เปิด QR LINE OA เพื่อสแกนเพิ่มเพื่อน">
+        <span class="lpcontact__qr"><img src="assets/line-oa-qr.png" width="574" height="574" alt="" loading="lazy"></span>
+        <span class="lpcontact__copy"><b><span class="line-dot" aria-hidden="true"></span>LINE OA</b><small>สแกนเพิ่มเพื่อน</small></span>
+        <span class="lpcontact__zoom" aria-hidden="true">${ICON('expand', 13)}</span>
+      </button>
+      <a class="lpcontact lpcontact--tel" href="${LINE_PHONE_HREF}" aria-label="โทร ${LINE_PHONE_DISPLAY}">
+        <span class="lpcontact__ph" aria-hidden="true">${ICON('phone', 15)}</span>
+        <span class="lpcontact__copy"><b>${LINE_PHONE_DISPLAY}</b><small>โทรสอบถาม</small></span>
+      </a>
+    </div>`;
+
+const LINE_MODAL = `
+<div class="line-oa-modal" id="line-oa-modal" role="dialog" aria-modal="true" aria-labelledby="line-oa-title" hidden>
+  <div class="line-oa-modal__backdrop" data-line-close aria-hidden="true"></div>
+  <div class="line-oa-modal__dialog">
+    <button class="line-oa-modal__close" type="button" data-line-close aria-label="ปิดหน้าต่าง QR LINE OA">${ICON('x', 18)}</button>
+    <div class="line-oa-modal__head">
+      <span class="line-oa-modal__kicker"><span class="line-dot" aria-hidden="true"></span>LINE OA</span>
+      <h2 id="line-oa-title">สแกน QR เพิ่มเพื่อน</h2>
+      <p>เปิดแอป LINE แล้วสแกน QR ด้านล่างเพื่อคุยกับร้านโดยตรง</p>
+    </div>
+    <div class="line-oa-modal__qr"><img src="assets/line-oa-qr.png" width="574" height="574" alt="QR Code LINE OA ร้านนิติ รีดเรียบ"></div>
+    <a class="line-oa-modal__tel" href="${LINE_PHONE_HREF}">
+      <span class="line-oa-modal__telicon" aria-hidden="true">${ICON('phone', 18)}</span>
+      <span><small>โทรสอบถามโดยตรง</small><b>${LINE_PHONE_DISPLAY}</b></span>
+    </a>
+    <p class="line-oa-modal__foot">กด Esc หรือคลิกพื้นหลังเพื่อปิด</p>
+  </div>
+</div>
+<script defer src="assets/line-contact.js"></script>`;
 
 /* ตราเฉพาะของทั้ง 10 ระบบ — ใช้รูปทรงสองชั้นและสีประจำโมดูลแทนไอคอนสำเร็จรูป */
 const PRODUCT_MARKS = {
@@ -251,8 +293,9 @@ function storefront() {
   return HEAD(
     'ONESYSTEM — 10 ระบบสำหรับร้านค้าไทย',
     'ระบบจัดการร้าน ONESYSTEM เลือกเริ่มจากงานย่อยที่ต้องการ พร้อมทดลองเดโมได้ทันที',
-    ''
-  ) + NAV('') + `
+    '',
+    FAVICON
+  ) + NAV('', true) + `
 <main>
   <section class="hero mesh grain">
     <div class="lp hero__in">
@@ -282,6 +325,21 @@ function storefront() {
           <span>งานเล็กเริ่ม ${money(entryPrice)}<small>เลือกทำทีละเรื่อง</small></span></span>
       </div>
     </div>
+  </section>
+
+  <section class="lp video-feature" id="video" aria-labelledby="vf-title">
+    <div class="vf-head">
+      <span class="eyebrow">ดูของจริงก่อนตัดสินใจ</span>
+      <h2 id="vf-title">36 วินาที เห็นครบทั้งร้าน</h2>
+      <p>จากหน้าร้านถึงหลังบ้าน — ระบบเดียวที่ต่อกันครบ 10 โมดูล</p>
+    </div>
+    <figure class="vf-frame">
+      <video class="vf-video" controls preload="metadata" playsinline poster="assets/video/onesystem-demo-poster.jpg" width="1280" height="720">
+        <source src="assets/video/onesystem-demo.mp4" type="video/mp4">
+        เบราว์เซอร์ของคุณไม่รองรับการเล่นวิดีโอ — <a href="assets/video/onesystem-demo.mp4">ดาวน์โหลดวิดีโอ</a>
+      </video>
+      <figcaption><span>วิดีโอตัวอย่าง · ข้อมูลสมมติจากร้าน นิติ รีดเรียบ</span><a href="demo/pos/?biz=cafe">ลองเดโมด้วยตัวเอง →</a></figcaption>
+    </figure>
   </section>
 
   <section class="lp" style="margin-top:-1.6rem; position:relative; z-index:3">
@@ -351,7 +409,7 @@ function storefront() {
       <div class="step3"><h3>ได้ระบบไปใช้</h3><p>ติดตั้งและย้ายข้อมูลให้ พร้อมสอนทีมงาน — ใช้งานบนมือถือได้ทันที</p></div>
     </div>
   </section>
-</main>` + FOOT('');
+</main>` + LINE_MODAL + FOOT('');
 }
 
 /* ---------- เขียนไฟล์ ---------- */
